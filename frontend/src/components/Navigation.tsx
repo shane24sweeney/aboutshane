@@ -25,7 +25,8 @@ function Navigation() {
               <Link
                 to={to}
                 className={`nav-link nav-button${active ? ' active' : ''}${callToAction ? ' nav-cta' : ''}`}
-                aria-label={label}
+                // The Contact button reads "Contact me" on wide screens; its name says the same.
+                aria-label={callToAction ? `${label} me` : label}
                 aria-current={active ? 'page' : undefined}
                 onPointerEnter={prefetch}
                 onPointerDown={prefetch}

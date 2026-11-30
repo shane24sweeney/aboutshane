@@ -4,9 +4,9 @@ import { pages, type SitePage } from './pages';
 /** Where a group's tile goes: its first page. */
 export const groupHome = (group: string) => pages.find((p) => p.group === group)!.path;
 
-/** The group's tile in the main navigation (top bar on wide screens, bottom bar on phones). */
+/** The group's tile in the main navigation (top bar on wide screens, bottom bar on phones). Contact's is named "Contact me". */
 export const groupLink = (page: Page, group: string) =>
-  page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('link', { name: group, exact: true });
+  page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('link', { name: group === 'Contact' ? 'Contact me' : group, exact: true });
 
 /** A sub-tab of the current group (Résumé · Education · Testimonials, ...). */
 export const subTab = (page: Page, group: string, tab: string) =>
