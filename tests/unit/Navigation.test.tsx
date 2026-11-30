@@ -57,9 +57,9 @@ describe('Navigation and SubNav', () => {
     }
   });
 
-  it('labels Contact as a "Contact me" button on wide screens, keeping its name for screen readers', () => {
+  it('labels Contact as a "Contact me" button on wide screens, with the same name for screen readers', () => {
     renderAt('/home');
-    const contact = screen.getByRole('link', { name: 'Contact' });
+    const contact = screen.getByRole('link', { name: 'Contact me' });
     expect(contact).toHaveClass('nav-cta');
     expect(within(contact).getByText('Contact me')).toBeInTheDocument();
   });

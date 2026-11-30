@@ -23,6 +23,35 @@ test.describe('pre-rendered pages', () => {
     });
   }
 
+  test('the bare domain serves the home page, with links to every page and structured data', async ({ request }) => {
+    await given('a site checker or crawler that reads HTML without running JavaScript', () => {});
+    const html = await when('it requests the bare domain', async () => (await request.get('/')).text());
+    await then('it gets the home page: its heading and summary', () => {
+      expect(html).toContain('<h1>Shane James Sweeney</h1>');
+      expect(html).toContain('<h2>Professional Summary</h2>');
+    });
+    await and('a link to every page and to LinkedIn and GitHub', () => {
+      for (const { path } of pages) expect(html).toContain(`<a href="${path}">`);
+      expect(html).toContain('<a href="https://linkedin.com/in/shane-sweeney-37a934135">LinkedIn</a>');
+      expect(html).toContain('<a href="https://github.com/shane24sweeney">GitHub</a>');
+    });
+    await and('structured data saying who Shane is', () => {
+      const json = /<script type="application\/ld\+json">(.*?)<\/script>/s.exec(html)?.[1];
+      const person = JSON.parse(json ?? '{}')['@graph']?.[0];
+      expect(person).toMatchObject({ '@type': 'Person', name: 'Shane James Sweeney', address: { addressLocality: 'Kennesaw', addressRegion: 'GA' } });
+      expect(person.jobTitle).toContain('Test Automation Architect');
+      expect(person.sameAs).toContain('https://github.com/shane24sweeney');
+    });
+  });
+
+  test('sitemap.xml lists every page, and robots.txt points to it', async ({ request }) => {
+    const sitemap = await when('a crawler reads the sitemap', async () => (await request.get('/sitemap.xml')).text());
+    await then('it lists each page by its full address', () => {
+      for (const { path } of pages) expect(sitemap).toContain(`<loc>https://selenium-automation.com${path}</loc>`);
+    });
+    await and('robots.txt names it', async () => expect(await (await request.get('/robots.txt')).text()).toContain('Sitemap: https://selenium-automation.com/sitemap.xml'));
+  });
+
   test.describe('without JavaScript', () => {
     test.use({ javaScriptEnabled: false });
 
