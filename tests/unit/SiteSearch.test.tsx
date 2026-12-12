@@ -80,6 +80,23 @@ describe('site search', () => {
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
   });
 
+  it('ArrowUp moves back through the results and wraps from the first to the last', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(json(RESULTS)));
+    renderSearch();
+    await type('appium');
+
+    const box = screen.getByRole('combobox');
+    const options = screen.getAllByRole('option');
+    const selected = () => options.findIndex((option) => option.getAttribute('aria-selected') === 'true');
+
+    fireEvent.keyDown(box, { key: 'ArrowUp' });
+    expect(selected()).toBe(options.length - 1);
+    fireEvent.keyDown(box, { key: 'ArrowUp' });
+    expect(selected()).toBe(Math.max(options.length - 2, 0));
+    fireEvent.keyDown(box, { key: 'ArrowDown' });
+    expect(selected()).toBe(options.length - 1);
+  });
+
   it('shows result text as text, never as HTML', { tags: ['negative'] }, async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(json(RESULTS)));
     const { container } = renderSearch();

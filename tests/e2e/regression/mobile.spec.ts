@@ -3,12 +3,11 @@ import { expect, test } from '../support/fixtures';
 import { openFromNav } from '../support/navigate';
 import { groups, pages } from '../support/pages';
 import { and, given, then, when } from '../support/steps';
+import { PHONE_MAX_WIDTH } from '../support/viewports';
 
 // Phone-layout checks: emulated phones locally and in CI, and real devices on BrowserStack once in use.
-// Each test skips itself on wider screens, so the file is safe on any platform.
-
-/** Matches the phone breakpoint in Navigation.css. */
-const PHONE_MAX_WIDTH = 600;
+// playwright.config.ts leaves this file out of desktops and tablets; each test also skips itself on
+// wider screens, so it is safe on any platform (BrowserStack's real devices, for one).
 /** WCAG 2.5.5 and Apple's minimum touch target. */
 const MIN_TAP_TARGET = 44;
 /** iOS zooms the page when a focused field's text is smaller than this. */

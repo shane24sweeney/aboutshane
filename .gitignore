@@ -55,3 +55,6 @@ jmeter.log
 # Daily test report, built by scripts/test-report/build.mjs
 /reports
 /site
+
+# Daily recording of tests running (npm run test:showcase), published to GitHub Pages
+showcase-output/

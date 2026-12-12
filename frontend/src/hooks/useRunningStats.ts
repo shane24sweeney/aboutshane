@@ -12,7 +12,12 @@ export function useRunningStats(): RunningStats | null | undefined {
   const [stats, setStats] = useState<RunningStats | null | undefined>(cachedRunningStats);
 
   useEffect(() => {
-    if (cachedRunningStats() !== undefined) return;
+    // The background prefetch may have settled them since the first render (see usePageContent).
+    const settled = cachedRunningStats();
+    if (settled !== undefined) {
+      setStats(settled);
+      return;
+    }
     let active = true;
     loadRunningStats().then((data) => active && setStats(data));
     return () => {

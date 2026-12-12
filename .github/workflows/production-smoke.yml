@@ -25,12 +25,12 @@ jobs:
   # Browser coverage split 4 ways (the regression tests on an instrumented build), then the unit
   # tests, and the two added together.
   ui-shard:
-    name: UI browser coverage shard ${{ matrix.shard }}/4
+    name: UI browser coverage shard ${{ matrix.shard }}/6
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -40,7 +40,7 @@ jobs:
       - run: npm ci
       - run: npm run build:coverage
       - run: npx playwright install --with-deps chromium webkit
-      - run: npm run test:coverage:browser -- --shard=${{ matrix.shard }}/4
+      - run: npm run test:coverage:browser -- --shard=${{ matrix.shard }}/6
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
@@ -102,15 +102,38 @@ jobs:
             backend/target/site/jacoco
           retention-days: 14
 
-  # Every browser, phone and tablet, split 8 ways. The merge job writes the one results.json the
+  # A short recording of a few end-to-end tests running, for the Metrics page's video. It is
+  # published with the report on GitHub Pages, so the site itself never serves it (no hosting cost).
+  showcase:
+    name: Recording of tests running
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:showcase
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: showcase
+          path: showcase-output
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # Every browser, phone and tablet, split 16 ways. The merge job writes the one results.json the
   # report reads.
   regression-shard:
-    name: Regression shard ${{ matrix.shard }}/8
+    name: Regression shard ${{ matrix.shard }}/16
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
     env:
       PW_SHARD: ${{ matrix.shard }}
     steps:
@@ -122,7 +145,7 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx playwright install --with-deps chromium webkit firefox chrome msedge
-      - run: npm run test:regression:all -- --shard=${{ matrix.shard }}/8
+      - run: npm run test:regression:all -- --shard=${{ matrix.shard }}/16
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
@@ -230,7 +253,7 @@ jobs:
   # Builds the dashboard and the email from whatever the three jobs above produced.
   report:
     name: Build report
-    needs: [ui, api, regression, smoke, load]
+    needs: [ui, api, regression, smoke, load, showcase]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     permissions:
@@ -276,6 +299,12 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
       - run: node scripts/test-report/build.mjs reports site
+      # The Metrics page's recording of tests running, served from GitHub Pages with the report.
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: showcase
+          path: site/showcase
       # Visitors tab: the API's response times from CloudWatch, then Google Analytics. Both skip
       # quietly until set up (REPORT_ROLE_ARN and API_ID variables, GA_SERVICE_ACCOUNT secret).
       - uses: aws-actions/configure-aws-credentials@v6

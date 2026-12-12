@@ -13,9 +13,11 @@ export { expect } from '@playwright/test';
  * OpenStreetMap tiles for the race map get a blank image, so tests don't depend on (or load) OSM.
  * The Metrics page's metrics.json (from GitHub Pages) is served from ./metrics.sample.json.
  * Search, status and the résumé PDF are served by ./search.ts; visitor numbers by ./visitors.sample.json.
+ * The Metrics page's daily recording of tests running is described by ./showcase.sample.json.
  */
 const METRICS = readFileSync(new URL('./metrics.sample.json', import.meta.url), 'utf8');
 const VISITORS = readFileSync(new URL('./visitors.sample.json', import.meta.url), 'utf8');
+const SHOWCASE = readFileSync(new URL('./showcase.sample.json', import.meta.url), 'utf8');
 const BLANK_TILE = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
   'base64',
@@ -47,36 +49,70 @@ function collectCoverage(page: Page) {
   }
 }
 
+/**
+ * Playwright's Firefox driver sometimes misses a page's load events on a busy CI runner: the page
+ * has loaded (it even starts its after-load prefetch) but goto waits until the test times out. So
+ * in Firefox, goto waits only until the new page is committed, then reads document.readyState from
+ * the page itself until it says loaded. Tests still get a fully loaded page, as with waitUntil
+ * 'load'. Measured on the whole Firefox suite, 4 workers, 3 repeats, no retries: 6 of 504 timed out
+ * waiting for 'load'; none did this way. Rarely the driver loses the navigation altogether (even
+ * 'commit'); then every later step waits on it too, so only CI's retry helps.
+ */
+function waitForLoadByReadyState(page: Page) {
+  const original = page.goto.bind(page);
+  page.goto = async (url, options) => {
+    if (options?.waitUntil && options.waitUntil !== 'load') return original(url, options);
+    const response = await original(url, { ...options, waitUntil: 'commit' });
+    await page.waitForFunction(() => location.href !== 'about:blank' && document.readyState === 'complete', undefined, {
+      timeout: options?.timeout,
+    });
+    return response;
+  };
+}
+
+/** Serves the site's APIs and outside resources from local files (see the comment at the top). */
+export async function mockSiteApis(page: Page) {
+  await page.route(/\/api\/content\/([a-z]+)$/, (route) => {
+    const name = /\/api\/content\/([a-z]+)$/.exec(route.request().url())?.[1] ?? '';
+    try {
+      const body = readFileSync(new URL(`../../../content/${name}.json`, import.meta.url), 'utf8');
+      return route.fulfill({ contentType: 'application/json', body });
+    } catch {
+      return route.fulfill({ status: 404, json: { error: 'request_rejected' } });
+    }
+  });
+  await page.route('**/api/content/running/stats', (route) => route.fulfill({ json: expectedRunningStats() }));
+  await page.route('https://shane24sweeney.github.io/aboutshane/metrics.json', (route) =>
+    route.fulfill({ contentType: 'application/json', body: METRICS }),
+  );
+  await page.route('**/api/search?**', (route) => {
+    const q = (new URL(route.request().url()).searchParams.get('q') ?? '').trim();
+    return q.length < 2 || q.length > 100
+      ? route.fulfill({ status: 400, json: { error: 'invalid_query' } })
+      : route.fulfill({ json: searchFixture(q) });
+  });
+  await page.route('**/api/visitors', (route) => route.fulfill({ contentType: 'application/json', body: VISITORS }));
+  await page.route('**/api/status', (route) => route.fulfill({ json: STATUS_FIXTURE }));
+  await page.route('**/api/resume.pdf', (route) =>
+    route.fulfill({
+      body: PDF_FIXTURE,
+      headers: { 'Content-Type': 'application/pdf', 'Content-Disposition': 'attachment; filename="Shane-James-Sweeney-Resume.pdf"' },
+    }),
+  );
+  await page.route('https://tile.openstreetmap.org/**', (route) => route.fulfill({ contentType: 'image/png', body: BLANK_TILE }));
+  // The Metrics page's recording of tests running: ./showcase.sample.json, a blank poster, and no video.
+  await page.route('https://shane24sweeney.github.io/aboutshane/showcase/**', (route) => {
+    const file = new URL(route.request().url()).pathname.split('/').pop();
+    if (file === 'showcase.json') return route.fulfill({ contentType: 'application/json', body: SHOWCASE });
+    if (file === 'poster.jpg') return route.fulfill({ contentType: 'image/png', body: BLANK_TILE });
+    return route.fulfill({ status: 404, body: '' });
+  });
+}
+
 export const test = base.extend({
-  page: async ({ page }, use) => {
-    await page.route(/\/api\/content\/([a-z]+)$/, (route) => {
-      const name = /\/api\/content\/([a-z]+)$/.exec(route.request().url())?.[1] ?? '';
-      try {
-        const body = readFileSync(new URL(`../../../content/${name}.json`, import.meta.url), 'utf8');
-        return route.fulfill({ contentType: 'application/json', body });
-      } catch {
-        return route.fulfill({ status: 404, json: { error: 'request_rejected' } });
-      }
-    });
-    await page.route('**/api/content/running/stats', (route) => route.fulfill({ json: expectedRunningStats() }));
-    await page.route('https://shane24sweeney.github.io/aboutshane/metrics.json', (route) =>
-      route.fulfill({ contentType: 'application/json', body: METRICS }),
-    );
-    await page.route('**/api/search?**', (route) => {
-      const q = (new URL(route.request().url()).searchParams.get('q') ?? '').trim();
-      return q.length < 2 || q.length > 100
-        ? route.fulfill({ status: 400, json: { error: 'invalid_query' } })
-        : route.fulfill({ json: searchFixture(q) });
-    });
-    await page.route('**/api/visitors', (route) => route.fulfill({ contentType: 'application/json', body: VISITORS }));
-    await page.route('**/api/status', (route) => route.fulfill({ json: STATUS_FIXTURE }));
-    await page.route('**/api/resume.pdf', (route) =>
-      route.fulfill({
-        body: PDF_FIXTURE,
-        headers: { 'Content-Type': 'application/pdf', 'Content-Disposition': 'attachment; filename="Shane-James-Sweeney-Resume.pdf"' },
-      }),
-    );
-    await page.route('https://tile.openstreetmap.org/**', (route) => route.fulfill({ contentType: 'image/png', body: BLANK_TILE }));
+  page: async ({ page, browserName }, use) => {
+    if (browserName === 'firefox') waitForLoadByReadyState(page);
+    await mockSiteApis(page);
     if (process.env.COVERAGE === '1') collectCoverage(page);
     await use(page);
     if (process.env.COVERAGE === '1') await saveCoverage(page);

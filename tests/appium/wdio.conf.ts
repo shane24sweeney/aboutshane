@@ -25,6 +25,10 @@ const browserStackDevices = [
   { deviceName: 'Google Pixel 8', osVersion: '14.0', platformName: 'android', browserName: 'chrome' },
   { deviceName: 'iPhone 15', osVersion: '17', platformName: 'ios', browserName: 'safari' },
   { deviceName: 'iPhone 14', osVersion: '16', platformName: 'ios', browserName: 'safari' },
+  { deviceName: 'Samsung Galaxy S24', osVersion: '14.0', platformName: 'android', browserName: 'chrome' },
+  { deviceName: 'Google Pixel 9', osVersion: '15.0', platformName: 'android', browserName: 'chrome' },
+  { deviceName: 'iPhone 16', osVersion: '18', platformName: 'ios', browserName: 'safari' },
+  { deviceName: 'iPad Air 13 2025', osVersion: '18', platformName: 'ios', browserName: 'safari' },
 ];
 
 /** An Android emulator and an iOS simulator on this machine. Match the names to your own. */

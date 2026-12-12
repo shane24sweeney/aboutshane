@@ -1,0 +1,75 @@
+/* Shares the 3D stage styles in TestGrid3D.css (.grid3d, legend, hint, fallback); shorter here. */
+.grid3d.pollute3d {
+  height: min(55vh, 460px);
+  min-height: 320px;
+}
+
+.pollute3d-victim-label {
+  color: var(--site-text);
+  font-weight: 600;
+}
+
+.pollute-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .pollute-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pollute-step {
+  min-height: 4.5em;
+  margin: 0 0 12px;
+}
+
+.pollute-step strong {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.pollute-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.pollute-controls button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--site-border);
+  border-radius: 10px;
+  background: var(--site-surface-raised);
+  color: var(--site-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.pollute-controls button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.pollute-steps {
+  margin: 8px 0 0;
+  padding-left: 1.4em;
+}
+
+.pollute-steps li[aria-current='step'] {
+  color: var(--site-title-accent);
+  font-weight: 600;
+}
+
+.pollute-uses {
+  margin: 12px 0 0;
+  padding-left: 1.2em;
+}
+
+.pollute-uses li {
+  margin-bottom: 6px;
+}

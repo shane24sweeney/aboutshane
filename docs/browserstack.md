@@ -40,14 +40,18 @@ Start with **Playwright on BrowserStack**: it reuses every existing test. Add **
 BrowserStack plan doesn't support Playwright on iOS, or if you want to test on local emulators
 without a BrowserStack account.
 
-Both use the same four devices:
+Both use the same eight devices:
 
 | Device | OS | Browser |
 |---|---|---|
+| Samsung Galaxy S24 | Android 14 | Chrome |
 | Samsung Galaxy S23 | Android 13 | Chrome |
+| Google Pixel 9 | Android 15 | Chrome |
 | Google Pixel 8 | Android 14 | Chrome |
+| iPhone 16 | iOS 18 | Safari |
 | iPhone 15 | iOS 17 | Safari |
 | iPhone 14 | iOS 16 | Safari |
+| iPad Air 13" (2025) | iPadOS 18 | Safari |
 
 Check each one is on your plan before the first run, on
 [BrowserStack's device list](https://www.browserstack.com/list-of-browsers-and-platforms/playwright).

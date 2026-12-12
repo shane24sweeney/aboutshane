@@ -58,6 +58,14 @@ describe('cookie consent banner', () => {
     expect(storedConsent()).toBe('granted');
   });
 
+  it('treats storage the browser refuses (private browsing, blocked cookies) as no choice yet', { tags: ['negative'] }, () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new DOMException('The operation is insecure.', 'SecurityError');
+    });
+    expect(storedConsent()).toBeNull();
+    vi.restoreAllMocks();
+  });
+
   it('does not ask visitors elsewhere, or anyone who has already chosen', () => {
     inTimeZone('America/New_York');
     const { unmount } = render(<ConsentBanner />);
