@@ -67,6 +67,9 @@ test.describe('carousels', () => {
       await page.clock.install();
       await page.goto('/testimonials');
       await expect(page.locator('.site-carousel-position')).toHaveText(/^1 of /);
+      // Nobody's pointer over it either: hovering pauses autoplay (WCAG 2.2.2). In a browser with a
+      // window (Firefox on CI's virtual display) the screen's pointer could otherwise rest on it.
+      await page.mouse.move(0, 0);
     });
     await when('4.5 seconds pass without them touching it', () => page.clock.runFor(4_500));
     await then('the carousel moves to the next slide', () => expect(page.locator('.site-carousel-position')).toHaveText(/^2 of /));
