@@ -328,7 +328,7 @@ Both are blocked unless `REAL_DEVICE_TESTS=on` is set, so neither can start by a
 in `playwright.config.ts`): the phone-layout checks (`mobile.spec.ts`) only on screens up to 600px,
 the layout-shift checks (`layout-stability.spec.ts`) only in Chromium, and hover tests (tagged
 `@hover`) only where there's a mouse. Firefox runs with a window on a virtual display on the
-Linux runners (`xvfb-run`, `HEADED_FIREFOX=1`), where it has WebGL, so its 3D tests run too, and a browser without WebGL fails them (`support/webgl.ts`)
+Linux runners (`xvfb-run`, `HEADED_FIREFOX=1`), where it has WebGL, so its 3D tests run too. That window has a real pointer, so the page fixture parks it in the corner before each test (hovering pauses a carousel and picks a search result). A browser without WebGL fails them (`support/webgl.ts`)
 rather than skipping. A normal run skips nothing; `NO_WEBGL=1` turns WebGL off to check the fallback.
 
 **Flaky tests.** CI retries a failed end-to-end test twice, and a test that passes on a retry is

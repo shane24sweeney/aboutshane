@@ -135,6 +135,10 @@ export const test = base.extend({
   page: async ({ page: first, browserName, baseURL }, use, testInfo) => {
     const page = browserName === 'firefox' && baseURL ? await firefoxPageThatNavigates(first, baseURL, testInfo) : first;
     if (browserName === 'firefox') waitForLoadByReadyState(page);
+    // Headed Firefox on CI's virtual display (HEADED_FIREFOX, for WebGL) has a real pointer, resting
+    // mid-screen. Whatever renders under it is hovered: a carousel pauses, a search result becomes the
+    // chosen one. Park it in the corner, as a headless browser's pointer is.
+    if (process.env.HEADED_FIREFOX && browserName === 'firefox') await page.mouse.move(0, 0);
     await mockSiteApis(page);
     if (process.env.COVERAGE === '1') collectCoverage(page);
     await use(page);
