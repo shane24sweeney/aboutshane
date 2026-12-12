@@ -5,7 +5,7 @@ test covers is in [docs/testing.md](../docs/testing.md); how to debug a failure 
 [debugging/](debugging/README.md).
 
 | Folder | What's in it |
-|---|---|
+| --- | --- |
 | [unit/](unit/) | Vitest + Testing Library: components, hooks and content, testing `frontend/src` |
 | [e2e/regression/](e2e/regression/) | Playwright regression suite: the whole site against the local build, on desktop and five emulated phones |
 | [e2e/smoke/](e2e/smoke/) | Playwright smoke suite: quick read-only checks of the live site |
@@ -38,7 +38,7 @@ npm run build
 ### Smoke and regression (Playwright)
 
 | Command | Runs |
-|---|---|
+| --- | --- |
 | `npm run test:regression` | Regression: desktop and all five phones, against the local build (444 tests) |
 | `npm run test:regression:desktop` | Regression on desktop Chrome only |
 | `npm run test:browsers` | Regression on branded Google Chrome, Microsoft Edge, Firefox, Safari (WebKit), three iPads, a Galaxy Tab S9, four newer iPhones (16e, Air, 17 Pro, 17 Pro Max) and five newer Androids (Pixel 9, Pixel 10 Pro XL, Galaxy A55, Z Flip7, Z Fold7) |
@@ -64,7 +64,7 @@ npx playwright show-report                                            # the last
 ### Other tests
 
 | Command | Runs |
-|---|---|
+| --- | --- |
 | `npm test` | Unit and component tests (Vitest) |
 | `npm run test:watch` | Unit tests, rerunning on save |
 | `cd backend && mvn verify` | API tests (JUnit) and the backend build |
@@ -80,7 +80,7 @@ are tagged `negative` in every layer. They still run with their suites; these co
 them:
 
 | Command | Runs |
-|---|---|
+| --- | --- |
 | `npm run test:negative` | Negative unit tests, then negative regression tests on desktop and all five phones |
 | `npm run test:negative:api` | Negative API tests (JUnit `@Tag("negative")`) |
 | `npm run test:negative:smoke` | Negative checks against the live API (read-only) |
@@ -148,7 +148,7 @@ cfn-lint infra/template.yaml
 These use the GitHub CLI (`gh`), signed in to the repo.
 
 | Workflow | Runs automatically | Start it by hand |
-|---|---|---|
+| --- | --- | --- |
 | **CI**: lint, types, unit, API, build, regression, cfn-lint | Every push and pull request | `gh workflow run ci.yml --ref <branch>` |
 | **Daily tests and report**: UI and API tests with coverage, regression, live smoke and JMeter, then a quality report and an email | Daily at 11:17 UTC, and after every merge to master (no email) | `gh workflow run production-smoke.yml --ref master` |
 | **BrowserStack mobile**: real devices | Never (switched off) | Skipped until `REAL_DEVICE_TESTS` is on ([details](../docs/browserstack.md)) |
@@ -268,7 +268,7 @@ or client does) and Then (what should happen), with And for extra checks.
 ## Debug and inspect
 
 | Command | Opens |
-|---|---|
+| --- | --- |
 | `npm run debug:desktop` | Playwright UI mode with the desktop tests |
 | `npm run debug:mobile` | Playwright UI mode with the five phones |
 | `npm run inspect:ios` | The site as an iPhone 15 (WebKit) with the Playwright Inspector: pick elements, see ids and locators |

@@ -35,7 +35,17 @@ export function readUi(dir) {
   const coverage = existsSync(summaryFile)
     ? (({ lines, branches, functions }) => ({ lines: lines.pct, branches: branches.pct, functions: functions.pct, linesCovered: lines.covered, linesTotal: lines.total }))(JSON.parse(readFileSync(summaryFile, 'utf8')).total)
     : null;
-  return { totals, total: totals.passed + totals.failed + totals.skipped, files, failures, duration, coverage };
+  return { totals, total: totals.passed + totals.failed + totals.skipped, files, failures, duration, coverage, heavyPill: readHeavyPill(dir) };
+}
+
+// The Heavy Pill method's own coverage (`npm run test:coverage:heavy-pill`): the polluter finder and
+// its explainer on the Metrics page, measured apart from the rest of the UI and held at 100%.
+function readHeavyPill(dir) {
+  const file = join(dir, 'coverage-heavy-pill', 'coverage-summary.json');
+  if (!existsSync(file)) return null;
+  const { total } = JSON.parse(readFileSync(file, 'utf8'));
+  const measure = (key) => ({ pct: total[key].pct, covered: total[key].covered, total: total[key].total });
+  return { statements: measure('statements'), branches: measure('branches'), functions: measure('functions'), lines: measure('lines') };
 }
 
 // Surefire XML reports and JaCoCo's jacoco.csv, from backend/target.

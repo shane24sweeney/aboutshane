@@ -689,7 +689,7 @@ const metrics = {
   runUrl: runURL,
   kpis,
   overall: overall.counts,
-  development: { ui: devJson(ui), api: devJson(api) },
+  development: { ui: devJson(ui), api: devJson(api), heavyPill: ui?.heavyPill ?? null },
   qa: {
     regression: playwrightJson(regression),
     smoke: playwrightJson(smoke),

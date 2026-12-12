@@ -80,6 +80,12 @@
     "linesCovered": 179,
     "linesTotal": 192
    }
+  },
+  "heavyPill": {
+   "statements": { "pct": 100, "covered": 356, "total": 356 },
+   "branches": { "pct": 100, "covered": 140, "total": 140 },
+   "functions": { "pct": 100, "covered": 82, "total": 82 },
+   "lines": { "pct": 100, "covered": 304, "total": 304 }
   }
  },
  "qa": {

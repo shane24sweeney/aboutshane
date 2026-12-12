@@ -69,7 +69,7 @@ live site. **[tests/README.md](tests/README.md)** lists every command for runnin
 and in CI/CD; **[docs/testing.md](docs/testing.md)** explains each type of test, with diagrams.
 
 | Type | Tool | Runs |
-|---|---|---|
+| --- | --- | --- |
 | Unit and component | Vitest, Testing Library | Every push and PR |
 | API | JUnit 5, MockMvc, Mockito | Every push and PR |
 | Regression (end-to-end) | Playwright, TypeScript | Every push and PR |

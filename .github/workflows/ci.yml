@@ -30,7 +30,8 @@ jobs:
       - run: npm run typecheck
       # No unused files, exports or dependencies (knip.json lists the entry points).
       - run: npm run unused
-      - run: npm test
+      # The unit tests, measuring the Heavy Pill method's code on its own: fails below 100%.
+      - run: npm run test:coverage:heavy-pill
       - run: npm run build
       - uses: actions/upload-artifact@v7
         with:

@@ -10,7 +10,7 @@ for adding real phones later.
 Until real-device testing is set up, it is blocked in three places, so it can't start by accident:
 
 | Way in | What stops it |
-|---|---|
+| --- | --- |
 | `npm run test:browserstack` | `scripts/require-real-devices.mjs` exits before BrowserStack is contacted |
 | Calling `playwright.browserstack.config.ts` or `tests/appium/wdio.conf.ts` directly | Each config throws as soon as it loads |
 | **BrowserStack mobile** GitHub workflow | Its job is skipped unless the repository variable `REAL_DEVICE_TESTS` is `on` |
@@ -29,7 +29,7 @@ resizing the page, or real-device rendering and performance.
 ## Two ways to run on real phones
 
 | | Playwright on BrowserStack | Appium with WebdriverIO |
-|---|---|---|
+| --- | --- | --- |
 | Files | `browserstack.yml`, `playwright.browserstack.config.ts`, `.github/workflows/browserstack.yml` | `tests/appium/wdio.conf.ts`, `tests/appium/specs/` |
 | Tests | The existing Playwright suite in `tests/e2e/`, unchanged | Separate WebdriverIO specs (starts with the phone-layout checks) |
 | Runs on | BrowserStack real devices only | BrowserStack real devices, or a local Android emulator and iOS simulator |
@@ -43,7 +43,7 @@ without a BrowserStack account.
 Both use the same eight devices:
 
 | Device | OS | Browser |
-|---|---|---|
+| --- | --- | --- |
 | Samsung Galaxy S24 | Android 14 | Chrome |
 | Samsung Galaxy S23 | Android 13 | Chrome |
 | Google Pixel 9 | Android 15 | Chrome |
@@ -130,7 +130,7 @@ The checks are read-only, so by default they run against the live site,
 `https://selenium-automation.com`. To test a local build, set `BASE_URL`:
 
 | Where the phone is | `BASE_URL` |
-|---|---|
+| --- | --- |
 | Android emulator | `http://10.0.2.2:4173` (the emulator's name for this machine) |
 | iOS simulator | `http://localhost:4173` |
 | BrowserStack, with BrowserStack Local | `http://bs-local.com:4173` (the tunnel starts automatically) |

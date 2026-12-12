@@ -4,7 +4,7 @@ Every spec also runs on five emulated phones, and `tests/e2e/regression/mobile.s
 checks:
 
 | Project | Phone | Browser engine | Width |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `mobile` | Pixel 7 | Chromium | 412px |
 | `mobile-small` | Galaxy S24 | Chromium | 360px |
 | `mobile-safari` | iPhone 15 | WebKit | 393px |
@@ -31,7 +31,7 @@ npx playwright test --project='mobile-safari*'              # every iPhone
 When a test fails on some phones but not others, compare:
 
 | Fails on | Points to |
-|---|---|
+| --- | --- |
 | Every phone, not desktop | A phone layout rule (the breakpoint is 600px, in `Navigation.css`) |
 | Only the iPhones | WebKit behaviour: Safari's zoom on inputs under 16px, flex or `position: sticky` differences |
 | Only the Android phones | Chromium behaviour |
@@ -50,7 +50,7 @@ skipped on desktop. That's expected. The home carousel test is skipped on phones
 reason: the home page stacks its sections on phones instead of using a carousel.
 
 | Check fails | Look at |
-|---|---|
+| --- | --- |
 | Tap targets under 44px | The element's size in the trace's DOM snapshot; padding in the page's CSS |
 | Nav on more than one row | Too many or too-wide nav buttons for the smallest phone |
 | Sideways scroll | An element wider than the screen; in `--headed`, scroll right to find it |
@@ -62,7 +62,7 @@ To see an element's id, classes, attributes, size or the locator a test should u
 as a phone. Pick the tool by what you need:
 
 | Command | Browser | Shows | Needs |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `npm run inspect:ios` | Emulated iPhone 15 (Playwright WebKit) | Locators, with the Playwright Inspector | Nothing extra |
 | `npm run inspect:android` | Emulated Pixel 7 (Playwright Chromium) | Locators, with the Playwright Inspector | Nothing extra |
 | Safari Responsive Design Mode | Safari on your Mac, at iPhone sizes | Full Web Inspector: DOM, ids, CSS, console, network | Nothing extra |
@@ -128,7 +128,7 @@ page.
 ### Useful selectors on this site
 
 | Element | Selector | In tests |
-|---|---|---|
+| --- | --- | --- |
 | Main nav | `nav[aria-label="Primary navigation"]` | `getByRole('navigation', { name: 'Primary navigation' })` |
 | Nav buttons | `.nav-button` (each has `aria-label`, e.g. `Resume`) | `getByRole('link', { name: 'Resume' })` |
 | Nav text, hidden on phones | `.nav-label` | |

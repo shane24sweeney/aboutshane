@@ -58,7 +58,7 @@ python3 tests/jmeter/check-results.py
 ```
 
 | Flag | Meaning |
-|---|---|
+| --- | --- |
 | `-n` | Non-GUI mode. Always use it for real runs; the GUI slows JMeter down and skews timings |
 | `-t <file>` | The test plan to run |
 | `-l <file>` | Where to write every request and its result (a CSV `.jtl` file) |
@@ -71,7 +71,7 @@ python3 tests/jmeter/check-results.py
 The plan reads these properties. Set any of them with `-J`:
 
 | Property | Default | What it controls |
-|---|---|---|
+| --- | --- | --- |
 | `users` | `3` | Visitors clicking at the same time |
 | `rampUp` | `10` | Seconds to start all the visitors |
 | `loops` | `3` | Times each visitor clicks through the site |
@@ -128,7 +128,7 @@ job summary, and publishes the JMeter dashboard on the
 ## Troubleshooting
 
 | Problem | Fix |
-|---|---|
+| --- | --- |
 | `Cannot write to '…/report' as folder is not empty` | Delete `tests/jmeter/results` first (`npm run test:load` does this for you) |
 | `jmeter: command not found` | Install JMeter, or add its `bin/` folder to your `PATH` |
 | Every request fails with a connection error | Check `host`, `protocol` and `port`, and that the site is up |

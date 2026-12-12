@@ -5,7 +5,7 @@
 Edit the `cards` list in `render.mjs` to change the text or colours, then run it again.
 
 | File in `logos/` | Source |
-|---|---|
+| --- | --- |
 | `special-olympics.svg` | [Logo Special Olympics.svg](https://commons.wikimedia.org/wiki/File:Logo_Special_Olympics.svg), Wikimedia Commons |
 | `susan-g-komen.svg` | [Susan G Komen Logo.svg](https://commons.wikimedia.org/wiki/File:Susan_G_Komen_Logo.svg), Wikimedia Commons |
 | `habitat-for-humanity.svg` | [Logo Habitat for Humanity.svg](https://commons.wikimedia.org/wiki/File:Logo_Habitat_for_Humanity.svg), Wikimedia Commons |

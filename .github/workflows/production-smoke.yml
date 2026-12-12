@@ -69,6 +69,8 @@ jobs:
           merge-multiple: true
       - run: npm run test:coverage
       - run: npm run coverage:merge
+      # The Heavy Pill method's own coverage, for the Metrics page.
+      - run: npm run test:coverage:heavy-pill
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
@@ -77,6 +79,7 @@ jobs:
             test-results/unit.json
             coverage
             coverage-combined
+            coverage-heavy-pill
           retention-days: 14
       - name: Every shard passed
         run: test "${{ needs.ui-shard.result }}" = success

@@ -73,3 +73,34 @@
 .pollute-uses li {
   margin-bottom: 6px;
 }
+
+.pollute-coverage {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  margin: 12px 0 0;
+}
+
+.pollute-coverage div {
+  border: 1px solid var(--site-border);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.pollute-coverage dt {
+  color: var(--site-text-muted);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.pollute-coverage dd {
+  margin: 0;
+  color: var(--site-text-muted);
+  font-size: 0.85rem;
+}
+
+.pollute-coverage strong {
+  display: block;
+  color: var(--site-title-accent);
+  font-size: 1.5rem;
+}

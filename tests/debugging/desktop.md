@@ -18,7 +18,7 @@ already running. If a test sees old code, stop the old preview server and rebuil
 ## Pick the right tool
 
 | You want to | Run |
-|---|---|
+| --- | --- |
 | Browse the tests, run one, and step through it with DOM snapshots | `npm run debug:desktop` (UI mode) |
 | Watch the browser while the tests run | `npx playwright test --project=desktop --headed` |
 | Pause before every action and step through in the Inspector | `npx playwright test --project=desktop --debug tests/e2e/regression/contact.spec.ts` |
@@ -44,7 +44,7 @@ but not a `page.pause()`.
 ## Common causes
 
 | Symptom | Likely cause |
-|---|---|
+| --- | --- |
 | Every test fails at `page.goto` | No build: run `npm run build`. Or port 4173 is taken by something else |
 | The test sees old text or layout | The build is out of date; rebuild |
 | `pages load without console errors` fails | A real console error on that page; the trace's Console tab shows it |
