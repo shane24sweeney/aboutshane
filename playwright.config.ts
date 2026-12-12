@@ -1,4 +1,5 @@
-import { defineConfig, devices } from '@playwright/test';
+import { defineConfig, devices, type Project } from '@playwright/test';
+import { PHONE_MAX_WIDTH } from './tests/e2e/support/viewports';
 
 const isCI = Boolean(process.env.CI);
 const localURL = 'http://localhost:4173';
@@ -9,8 +10,33 @@ const productionURL = process.env.PRODUCTION_URL ?? 'https://selenium-automation
  */
 export const regressionDir = './tests/e2e/regression';
 const smokeDir = './tests/e2e/smoke';
-/** Phone-only checks; they skip themselves on wider screens, so desktop leaves them out. */
+/** Phone-only checks; they skip themselves on wider screens, so desktops and tablets leave them out. */
 const phoneLayoutSpec = /mobile\.spec\.ts/;
+/** Measured with Chromium's layout-shift API and CDP throttling, so other engines leave it out. */
+const chromiumOnlySpec = /layout-stability\.spec\.ts/;
+
+type DeviceName = keyof typeof devices;
+
+/**
+ * A regression project for one device, given only the tests that can run on it, so the report has
+ * no skipped tests that could never have run: no phone-layout checks wider than a phone, no
+ * Chromium-only measurements in Firefox or WebKit, and no hover tests (@hover) on touch screens.
+ * The tests still skip themselves on such devices, for anyone who runs them there by hand.
+ */
+function regression(name: string, device: DeviceName, use: Project['use'] = {}): Project {
+  const profile = devices[device];
+  const testIgnore = [
+    ...(profile.viewport.width > PHONE_MAX_WIDTH ? [phoneLayoutSpec] : []),
+    ...(profile.defaultBrowserType !== 'chromium' ? [chromiumOnlySpec] : []),
+  ];
+  return {
+    name,
+    testDir: regressionDir,
+    testIgnore,
+    ...(profile.isMobile ? { grepInvert: /@hover/ } : {}),
+    use: { ...profile, ...use, baseURL: localURL },
+  };
+}
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -39,12 +65,7 @@ export default defineConfig({
   },
   projects: [
     // Regression: local production build; the contact API is mocked so these never send email.
-    {
-      name: 'desktop',
-      testDir: regressionDir,
-      testIgnore: phoneLayoutSpec,
-      use: { ...devices['Desktop Chrome'], baseURL: localURL },
-    },
+    regression('desktop', 'Desktop Chrome'),
     // Emulated phones: Android on Chromium, iPhone on WebKit, from the smallest to the largest
     // current screens.
     ...(
@@ -55,11 +76,7 @@ export default defineConfig({
         ['mobile-safari-small', 'iPhone SE (3rd gen)'],
         ['mobile-safari-large', 'iPhone 15 Pro Max'],
       ] as const
-    ).map(([name, device]) => ({
-      name,
-      testDir: regressionDir,
-      use: { ...devices[device], baseURL: localURL },
-    })),
+    ).map(([name, device]) => regression(name, device)),
     // Cross-browser: the same regression suite in the other major desktop browsers, on tablets
     // (where the top bar changes layout) and on the newest phones. Run with `npm run test:browsers`
     // and in CI's Cross-browser job; Edge and branded Chrome use the installed browsers.
@@ -70,31 +87,43 @@ export default defineConfig({
         ['edge', 'Desktop Edge', 'msedge'],
         ['chrome', 'Desktop Chrome', 'chrome'],
       ] as const
-    ).map(([name, device, channel]) => ({
-      name,
-      testDir: regressionDir,
-      testIgnore: phoneLayoutSpec,
-      use: {
-        ...devices[device],
+    ).map(([name, device, channel]) =>
+      regression(name, device, {
         ...(channel ? { channel } : {}),
         // Headless Firefox on the Linux CI runners has no WebGL: there the 3D tests check the
         // "can't draw 3D" fallback instead (support/webgl.ts). On a desktop it draws them for real.
         ...(name === 'firefox' && process.env.NO_WEBGL ? { launchOptions: { firefoxUserPrefs: { 'webgl.disabled': true } } } : {}),
-        baseURL: localURL,
-      },
-    })),
+      }),
+    ),
+    // Picked up by the "tablet-*" and "phone-*" patterns in `npm run test:browsers`. iOS devices run
+    // in WebKit and Android ones in Chromium, as Playwright's device profiles say.
     ...(
       [
+        // iOS
         ['tablet-ipad', 'iPad (gen 11)'],
-        ['tablet-android', 'Galaxy Tab S9'],
+        ['tablet-ipad-mini', 'iPad Mini'],
+        ['tablet-ipad-pro-11', 'iPad Pro 11'],
+        ['phone-iphone-16e', 'iPhone 16e'],
+        ['phone-iphone-air', 'iPhone Air'],
         ['phone-iphone-17-pro', 'iPhone 17 Pro'],
+        ['phone-iphone-17-pro-max', 'iPhone 17 Pro Max'],
+        // Android
+        ['tablet-android', 'Galaxy Tab S9'],
         ['phone-pixel-9', 'Pixel 9'],
+        ['phone-pixel-10-pro-xl', 'Pixel 10 Pro XL'],
+        ['phone-galaxy-a55', 'Galaxy A55'],
+        ['phone-galaxy-z-flip-7', 'Galaxy Z Flip 7'],
+        // Unfolded it is wider than a phone, so it gets the tablet layout and no phone-layout checks.
+        ['phone-galaxy-z-fold-7', 'Galaxy Z Fold 7'],
       ] as const
-    ).map(([name, device]) => ({
-      name,
-      testDir: regressionDir,
-      use: { ...devices[device], baseURL: localURL },
-    })),
+    ).map(([name, device]) => regression(name, device)),
+    // A short recording of a few checks, slowed down to be watchable, for the Metrics page. Run by
+    // the daily workflow (`npm run test:showcase`); tests/e2e/showcase/showcase.spec.ts explains.
+    {
+      name: 'showcase',
+      testDir: './tests/e2e/showcase',
+      use: { ...devices['Desktop Chrome'], baseURL: localURL, launchOptions: { slowMo: 300 } },
+    },
     // Smoke: read-only checks against the live site and API.
     {
       name: 'production',

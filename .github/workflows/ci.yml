@@ -60,15 +60,15 @@ jobs:
       - run: pip install cfn-lint
       - run: cfn-lint infra/template.yaml
 
-  # Split 6 ways on separate runners so the suite takes about a sixth of the time.
+  # Split 8 ways on separate runners so the suite takes about an eighth of the time.
   e2e-shard:
-    name: End-to-end shard ${{ matrix.shard }}/6
+    name: End-to-end shard ${{ matrix.shard }}/8
     needs: frontend
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     env:
       PW_SHARD: ${{ matrix.shard }}
     steps:
@@ -83,7 +83,7 @@ jobs:
           name: frontend-build
           path: frontend/build
       - run: npx playwright install --with-deps chromium webkit
-      - run: npm run test:regression -- --shard=${{ matrix.shard }}/6
+      - run: npm run test:regression -- --shard=${{ matrix.shard }}/8
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
@@ -125,15 +125,16 @@ jobs:
         run: test "${{ needs.e2e-shard.result }}" = success
 
   # Not a required check: it runs on every push and PR so a browser-specific break is visible,
-  # but a flaky third-party browser download can't block a merge.
+  # but a flaky third-party browser download can't block a merge. Split 12 ways: it runs the suite
+  # in 4 desktop browsers and on 13 phones and tablets.
   cross-browser-shard:
-    name: Cross-browser shard ${{ matrix.shard }}/6
+    name: Cross-browser shard ${{ matrix.shard }}/12
     needs: frontend
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     env:
       PW_SHARD: ${{ matrix.shard }}
     steps:
@@ -148,7 +149,7 @@ jobs:
           name: frontend-build
           path: frontend/build
       - run: npx playwright install --with-deps chromium webkit firefox chrome msedge
-      - run: npm run test:browsers -- --shard=${{ matrix.shard }}/6
+      - run: npm run test:browsers -- --shard=${{ matrix.shard }}/12
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
@@ -192,12 +193,12 @@ jobs:
   # Not a required check (yet): fails when UI coverage, unit and browser tests together, drops below
   # scripts/coverage/thresholds.json. The API's minimum is enforced by `mvn verify` in the Backend job.
   coverage-shard:
-    name: UI browser coverage shard ${{ matrix.shard }}/4
+    name: UI browser coverage shard ${{ matrix.shard }}/6
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -207,7 +208,7 @@ jobs:
       - run: npm ci
       - run: npm run build:coverage
       - run: npx playwright install --with-deps chromium webkit
-      - run: npm run test:coverage:browser -- --shard=${{ matrix.shard }}/4
+      - run: npm run test:coverage:browser -- --shard=${{ matrix.shard }}/6
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:

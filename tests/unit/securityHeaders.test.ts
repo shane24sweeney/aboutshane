@@ -39,6 +39,11 @@ describe('security headers', { tags: ['security'] }, () => {
     expect(CONTENT_SECURITY_POLICY).not.toMatch(/(^|\s)(\*|http:|https:)(\s|;|$)/);
   });
 
+  it('plays video only from the site and the daily report on GitHub Pages', () => {
+    expect(directives['media-src']).toEqual(["'self'", 'https://shane24sweeney.github.io']);
+    expect(directives['img-src']).toContain('https://shane24sweeney.github.io');
+  });
+
   it('turns off the camera, microphone, location and payments', () => {
     for (const feature of ['camera', 'microphone', 'geolocation', 'payment']) expect(PERMISSIONS_POLICY).toContain(`${feature}=()`);
   });

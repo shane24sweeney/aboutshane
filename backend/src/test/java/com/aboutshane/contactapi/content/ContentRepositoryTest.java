@@ -1,13 +1,22 @@
 package com.aboutshane.contactapi.content;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.io.UncheckedIOException;
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import com.aboutshane.contactapi.content.SiteContent.Profile;
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.databind.DeserializationContext;
+import com.fasterxml.jackson.databind.JsonDeserializer;
+import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.module.SimpleModule;
 
 /** Guards the content files themselves: complete, no blanks, no PDF paste artifacts. */
 class ContentRepositoryTest {
@@ -107,5 +116,21 @@ class ContentRepositoryTest {
         });
         // then none of the broken characters a PDF copy leaves behind appear
         assertThat(all).doesNotContain("tesDng", "SoMware", "ﬀ", "ﬁ", "ﬂ", "•");
+    }
+
+    @Test
+    @Tag("negative")
+    void contentThatCannotBeReadStopsTheApiFromStartingAndNamesTheFile() {
+        // given a content file that can't be read (here the profile, as a corrupt file would fail)
+        ObjectMapper mapper = new ObjectMapper().registerModule(new SimpleModule().addDeserializer(Profile.class, new JsonDeserializer<>() {
+            @Override
+            public Profile deserialize(JsonParser parser, DeserializationContext context) throws JsonMappingException {
+                throw JsonMappingException.from(parser, "unreadable");
+            }
+        }));
+        // when the API loads its content, then it fails at startup, naming the file
+        assertThatThrownBy(() -> new ContentRepository(mapper))
+            .isInstanceOf(UncheckedIOException.class)
+            .hasMessage("Could not load content/profile.json");
     }
 }

@@ -41,7 +41,7 @@ npm run build
 |---|---|
 | `npm run test:regression` | Regression: desktop and all five phones, against the local build (444 tests) |
 | `npm run test:regression:desktop` | Regression on desktop Chrome only |
-| `npm run test:browsers` | Regression on branded Google Chrome, Microsoft Edge, Firefox, Safari (WebKit), an iPad, a Galaxy Tab S9, an iPhone 17 Pro and a Pixel 9 |
+| `npm run test:browsers` | Regression on branded Google Chrome, Microsoft Edge, Firefox, Safari (WebKit), three iPads, a Galaxy Tab S9, four newer iPhones (16e, Air, 17 Pro, 17 Pro Max) and five newer Androids (Pixel 9, Pixel 10 Pro XL, Galaxy A55, Z Flip7, Z Fold7) |
 | `npm run test:regression:all` | Everything above in one run: what the daily report runs |
 | `npm run test:mobile` | Regression on the five emulated phones |
 | `npm run test:mobile:android` | Regression on the Pixel 7 and Galaxy S24 (Chromium) |

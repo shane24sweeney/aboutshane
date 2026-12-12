@@ -1,0 +1,48 @@
+.test-video-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .test-video-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* The recording's shape, kept whether or not it loads, so nothing below it moves. */
+.test-video-stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--site-border);
+  border-radius: 14px;
+  background: #0d1117;
+}
+
+.test-video-stage video {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.test-video-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 24px;
+  color: var(--site-text-muted);
+  text-align: center;
+}
+
+.test-video-tests {
+  margin: 8px 0 0;
+  padding-left: 1.4em;
+}
+
+.test-video-tests li {
+  margin-bottom: 6px;
+}

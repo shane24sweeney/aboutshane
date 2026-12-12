@@ -8,9 +8,12 @@ import visitors from '../e2e/support/visitors.sample.json';
 vi.unmock('../../frontend/src/components/TestGrid3D');
 vi.unmock('../../frontend/src/components/VisitorGlobe3D');
 vi.unmock('../../frontend/src/components/VisitorMolecule3D');
+vi.unmock('../../frontend/src/components/PolluterSearch3D');
 const { default: TestGrid3D } = await import('../../frontend/src/components/TestGrid3D');
 const { default: VisitorGlobe3D } = await import('../../frontend/src/components/VisitorGlobe3D');
 const { default: VisitorMolecule3D } = await import('../../frontend/src/components/VisitorMolecule3D');
+const { default: PolluterSearch3D } = await import('../../frontend/src/components/PolluterSearch3D');
+const { weighings } = await import('../../frontend/src/content/polluterSearch');
 
 describe('3D views in a browser without WebGL', { tags: ['negative'] }, () => {
   // What a browser without WebGL answers when asked for a WebGL context.
@@ -41,6 +44,14 @@ describe('3D views in a browser without WebGL', { tags: ['negative'] }, () => {
     expect(screen.getByRole('img', { name: /^The site as a molecule: 7 pages, 12 countries, 7 speed measures, 4 sources and 6 devices and browsers, listed below/ })).toBe(stage);
   });
 
+  it('the polluter search says it cannot draw 3D and points to the steps in words', () => {
+    render(<PolluterSearch3D total={32} polluter={23} steps={weighings(32, 23)} step={0} />);
+    const stage = screen.getByTestId('polluter-search-3d');
+    expect(stage).toHaveTextContent("This browser can't draw 3D. The steps beside it say the same thing.");
+    expect(stage).not.toHaveTextContent('Drag to rotate');
+    expect(stage.querySelector('canvas')).toBeNull();
+  });
+
   it('a browser that throws when asked for WebGL gets the same fallback', () => {
     vi.restoreAllMocks();
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(() => {
@@ -48,5 +59,9 @@ describe('3D views in a browser without WebGL', { tags: ['negative'] }, () => {
     });
     render(<VisitorGlobe3D countries={visitors.countries} selected="US" onSelect={() => {}} />);
     expect(screen.getByTestId('visitor-globe')).toHaveTextContent("This browser can't draw 3D.");
+    render(<TestGrid3D grid={sample.grid as Parameters<typeof TestGrid3D>[0]['grid']} onSelect={() => {}} />);
+    expect(screen.getByTestId('test-grid-3d')).toHaveTextContent("This browser can't draw 3D.");
+    render(<VisitorMolecule3D stats={visitors as Parameters<typeof VisitorMolecule3D>[0]['stats']} />);
+    expect(screen.getByTestId('visitor-molecule')).toHaveTextContent("This browser can't draw 3D.");
   });
 });

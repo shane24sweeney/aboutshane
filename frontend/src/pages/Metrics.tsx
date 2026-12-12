@@ -3,6 +3,8 @@ import { fetchMetrics, METRICS_TIMEOUT_MS, REPORT_URL, updatedAt } from '../api/
 import type { Metrics as MetricsData, Status } from '../api/metrics';
 import Donut from '../components/Donut';
 import PageLoading from '../components/PageLoading';
+import PolluterSearch from '../components/PolluterSearch';
+import TestVideo from '../components/TestVideo';
 // The 3D grid's stylesheet ships with the page (only the three.js code is lazy), so the Suspense
 // placeholder below already has the stage's size and nothing shifts when the 3D view arrives.
 import '../components/TestGrid3D.css';
@@ -233,6 +235,10 @@ function Dashboard({ data }: { data: MetricsData }) {
           </div>
         </details>
       </section>
+
+      <TestVideo />
+
+      <PolluterSearch />
 
       <div className="metrics-pair">
         <section className="metrics-card" aria-labelledby="metrics-devices">

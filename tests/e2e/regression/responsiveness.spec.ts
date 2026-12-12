@@ -46,7 +46,7 @@ test.describe('responsiveness', () => {
         // Anything already fetched once is in the browser's cache (WebKit re-links preloaded files).
         // The 3D pages' code (three.js, 137 kB) loads only once the visitor reaches for Metrics or Visitors, to spare
         // phone data, so it is the one new download allowed here.
-        if (prefetchDone && !seen.has(url) && !/\/(three|TestGrid3D|VisitorGlobe3D|VisitorMolecule3D)-[^/]+\.js$/.test(url)) downloads.push(url);
+        if (prefetchDone && !seen.has(url) && !/\/(three|TestGrid3D|PolluterSearch3D|VisitorGlobe3D|VisitorMolecule3D)-[^/]+\.js$/.test(url)) downloads.push(url);
         seen.add(url);
       });
       await page.goto('/home');
@@ -138,6 +138,28 @@ test.describe('responsiveness', () => {
     });
     await then('About’s content is already on its way', () => expect.poll(() => requested).toContain('/api/content/about'));
   });
+
+  // The background prefetch can land between a page's first render and its effect; the page once
+  // ignored it and showed its spinner forever (seen in CI on WebKit). A slow CPU makes that overlap
+  // likely, so Chromium also runs these at phone speed. tests/unit/usePageContent.race.test.tsx
+  // forces the exact timing.
+  for (const target of pages) {
+    test(`${target.path} never stays on its loading spinner while the site prefetches`, async ({ page, context, browserName }) => {
+      await given('a phone-speed CPU, where the background prefetch overlaps the first page', async () => {
+        if (browserName !== 'chromium') return;
+        const cdp = await context.newCDPSession(page);
+        await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+      });
+      await when(`the visitor opens ${target.path} directly and the prefetch finishes`, async () => {
+        await page.goto(target.path);
+        await prefetched(page);
+      });
+      await then('the page shows its heading, and no spinner is left', async () => {
+        await expect(page.getByRole('heading', { level: 1, name: target.heading })).toBeAttached();
+        await expect(page.locator('.page-loading')).toHaveCount(0);
+      });
+    });
+  }
 
   test('a visitor saving data gets no background downloads', { tag: '@negative' }, async ({ page }) => {
     const requested: string[] = [];

@@ -25,6 +25,22 @@ platforms:
     osVersion: 16
     browserName: safari
     deviceOrientation: portrait
+  - deviceName: Samsung Galaxy S24
+    osVersion: 14.0
+    browserName: chrome
+    deviceOrientation: portrait
+  - deviceName: Google Pixel 9
+    osVersion: 15.0
+    browserName: chrome
+    deviceOrientation: portrait
+  - deviceName: iPhone 16
+    osVersion: 18
+    browserName: safari
+    deviceOrientation: portrait
+  - deviceName: iPad Air 13 2025
+    osVersion: 18
+    browserName: safari
+    deviceOrientation: portrait
 
 parallelsPerPlatform: 1
 

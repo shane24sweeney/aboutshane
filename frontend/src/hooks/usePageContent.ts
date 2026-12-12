@@ -18,7 +18,13 @@ export function usePageContent<P extends ContentPage>(page: P): PageContentState
   });
 
   useEffect(() => {
-    if (cachedContent(page)) return;
+    // The background prefetch may have finished since the first render: show what it brought
+    // (leaving it on 'loading' here would keep the spinner up forever).
+    const hit = cachedContent(page);
+    if (hit) {
+      setState((current) => (current.status === 'ready' ? current : { status: 'ready', data: hit, source: 'api' }));
+      return;
+    }
     let active = true;
     loadContent(page)
       .then((data) => active && setState({ status: 'ready', data, source: 'api' }))

@@ -52,7 +52,7 @@ test.describe('test metrics page', () => {
     });
   });
 
-  test('hovering a bar shows its numbers; dragging hides them and selects nothing', async ({ page, isMobile }) => {
+  test('hovering a bar shows its numbers; dragging hides them and selects nothing', { tag: '@hover' }, async ({ page, isMobile }) => {
     test.skip(isMobile, 'touch screens have no hover');
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const chart = page.getByTestId('test-grid-3d');
@@ -154,5 +154,93 @@ test.describe('test metrics page: cross-site scripting', { tag: ['@security', '@
     await and('long words wrap instead of making the page scroll sideways', async () => {
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
     });
+  });
+});
+
+// The Heavy Pill explainer: 32 tests, test 23 the polluter. Each halving weighs the first half, and
+// the second half too when the first passes (frontend/src/content/polluterSearch.ts).
+const POLLUTER_RUNS = [
+  ['tests 1–16', 'passed'],
+  ['tests 17–32', 'failed'],
+  ['tests 17–24', 'failed'],
+  ['tests 17–20', 'passed'],
+  ['tests 21–24', 'failed'],
+  ['tests 21–22', 'passed'],
+  ['tests 23–24', 'failed'],
+  ['test 23', 'failed'],
+] as const;
+
+test.describe('polluting-test search (the Heavy Pill method)', () => {
+  const section = (page: import('@playwright/test').Page) => page.getByRole('region', { name: 'Finding a polluting test: the Heavy Pill method' });
+
+  test('steps through every run of the example in 3D and in words, to the polluter', async ({ page }) => {
+    // No autoplay with reduced motion, so the visitor's own steps are all that move it.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const step = page.getByTestId('polluter-step');
+
+    await given('the visitor opens Metrics', () => page.goto('/metrics'));
+    await then('the explainer is drawn in 3D, or says this browser can’t', () => expect3D(page, section(page).getByTestId('polluter-search-3d')));
+    await and('it starts on the first run and explains how this site uses it, for each suite', async () => {
+      await expect(step).toContainText(`Run 1 of ${POLLUTER_RUNS.length}: tests 1–16, then the victim`);
+      await expect(section(page).getByRole('button', { name: 'Back' })).toBeDisabled();
+      await expect(section(page).getByText('npm run find-polluter')).toBeVisible();
+      await expect(section(page).locator('.pollute-uses li')).toHaveCount(3);
+    });
+    for (const [i, [group, victim]] of POLLUTER_RUNS.entries()) {
+      await then(`run ${i + 1}: ${group}, then the victim, which ${victim}`, async () => {
+        await expect(step).toContainText(`Run ${i + 1} of ${POLLUTER_RUNS.length}: ${group}, then the victim`);
+        await expect(step).toContainText(`The victim ${victim}`);
+      });
+      await when('they press Next', () => section(page).getByRole('button', { name: 'Next' }).click());
+    }
+    await then('the polluter is named, and there is nothing further', async () => {
+      await expect(step).toContainText(`Found it: test 23, in ${POLLUTER_RUNS.length} runs`);
+      await expect(section(page).getByRole('button', { name: 'Next' })).toBeDisabled();
+    });
+    await when('they press Start over', () => section(page).getByRole('button', { name: 'Start over' }).click());
+    await then('it is back on the first run', () => expect(step).toContainText('Run 1 of'));
+  });
+
+  test('plays by itself for visitors who allow motion, and every run is listed', async ({ page }) => {
+    const step = page.getByTestId('polluter-step');
+    await given('the visitor opens Metrics', async () => {
+      await page.clock.install();
+      await page.goto('/metrics');
+      await expect(step).toContainText('Run 1 of');
+    });
+    await when('two seconds pass', () => page.clock.runFor(2_000));
+    await then('it has moved to the next run on its own', () => expect(step).toContainText('Run 2 of'));
+    await when('they open the list of every run', () => section(page).getByText('Every run in this example').click());
+    await then(`it lists all ${POLLUTER_RUNS.length} runs and their results`, async () => {
+      const runs = section(page).locator('.pollute-steps li');
+      await expect(runs).toHaveCount(POLLUTER_RUNS.length);
+      for (const [i, [group, victim]] of POLLUTER_RUNS.entries()) await expect(runs.nth(i)).toHaveText(`${group} → victim ${victim}`);
+    });
+  });
+});
+
+
+test.describe('recording of tests running', () => {
+  test('shows the daily recording from GitHub Pages and downloads none of it until played', async ({ page }) => {
+    const videoRequests: string[] = [];
+    await given('every request for the video is watched', () =>
+      page.on('request', (r) => /\/showcase\/[^/]+\.(webm|mp4)$/.test(r.url()) && videoRequests.push(r.url())),
+    );
+    await when('the visitor opens Metrics and the page settles', async () => {
+      await page.goto('/metrics');
+      await page.waitForLoadState('networkidle');
+    });
+    const section = page.getByRole('region', { name: 'Watch the tests run' });
+    await then('the video is offered with its poster, served from GitHub Pages', async () => {
+      const video = section.locator('video');
+      await expect(video).toHaveAttribute('src', 'https://shane24sweeney.github.io/aboutshane/showcase/showcase.webm');
+      await expect(video).toHaveAttribute('poster', 'https://shane24sweeney.github.io/aboutshane/showcase/poster.jpg');
+      await expect(video).toHaveAttribute('preload', 'none');
+    });
+    await and('the tests in it are listed with their results', async () => {
+      await expect(section.getByText('5 of 5 passed')).toBeVisible();
+      await expect(section.getByRole('listitem')).toHaveCount(5);
+    });
+    await and('nothing of the video itself was downloaded', () => expect(videoRequests).toEqual([]));
   });
 });

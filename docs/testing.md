@@ -62,11 +62,11 @@ flowchart LR
   push --> frontend["Frontend job<br/>lint · types · unit tests · build"]
   push --> backend["Backend job<br/>API tests (mvn verify)"]
   push --> infra["Infrastructure job<br/>cfn-lint"]
-  frontend -- "build" --> e2e["End-to-end job, 6 shards in parallel<br/>desktop · 2 Android · 3 iPhones<br/>incl. mobile and accessibility"]
-  frontend -- "build" --> xb["Cross-browser job (not required), 6 shards<br/>Chrome · Edge · Firefox · Safari<br/>iPad · Tab S9 · iPhone 17 Pro · Pixel 9"]
+  frontend -- "build" --> e2e["End-to-end job, 8 shards in parallel<br/>desktop · 2 Android · 3 iPhones<br/>incl. mobile and accessibility"]
+  frontend -- "build" --> xb["Cross-browser job (not required), 12 shards<br/>Chrome · Edge · Firefox · Safari<br/>3 iPads · 4 newer iPhones · Tab S9 · 5 newer Androids"]
 
-  daily --> unit["UI and API jobs<br/>unit tests · code coverage (UI: unit + browser in 4 shards)"]
-  daily --> regression["Regression job, 8 shards<br/>every browser, phone and tablet"]
+  daily --> unit["UI and API jobs<br/>unit tests · code coverage (UI: unit + browser in 6 shards)"]
+  daily --> regression["Regression job, 16 shards<br/>every browser, phone and tablet"]
   daily --> smoke["Smoke job<br/>live site: desktop · Pixel 7 · iPhone 15"]
   smoke --> load["Load job<br/>JMeter"]
   unit --> report["Report job<br/>quality report on GitHub Pages · email"]
@@ -186,15 +186,15 @@ flowchart TD
   daily --> live["Pixel 7 · iPhone 15<br/>page and phone-layout checks only"]
 
   specs -.-> bs["BrowserStack real devices<br/>switched off"]
-  bs -.-> real["Galaxy S23 · Pixel 8 on Chrome<br/>iPhone 15 · iPhone 14 on Safari"]
+  bs -.-> real["Galaxy S24 · Galaxy S23 · Pixel 9 · Pixel 8 on Chrome<br/>iPhone 16 · iPhone 15 · iPhone 14 · iPad Air on Safari"]
 ```
 
 | | Android | iOS |
 |---|---|---|
 | Emulated, every push and PR | On Chromium: `mobile` (Pixel 7, 412px wide), `mobile-small` (Galaxy S24, 360px) | On WebKit, the engine behind Safari: `mobile-safari` (iPhone 15, 393px), `mobile-safari-small` (iPhone SE, 375px), `mobile-safari-large` (iPhone 15 Pro Max, 430px) |
-| Emulated, cross-browser | `phone-pixel-9` (Pixel 9), `tablet-android` (Galaxy Tab S9) | `phone-iphone-17-pro` (iPhone 17 Pro), `tablet-ipad` (iPad 11th gen) |
+| Emulated, cross-browser | On Chromium: `phone-pixel-9` (Pixel 9), `phone-pixel-10-pro-xl` (Pixel 10 Pro XL), `phone-galaxy-a55` (Galaxy A55, 480px), `phone-galaxy-z-flip-7` (Galaxy Z Flip7), `phone-galaxy-z-fold-7` (Galaxy Z Fold7 unfolded, 984px), `tablet-android` (Galaxy Tab S9) | On WebKit: `phone-iphone-16e` (iPhone 16e), `phone-iphone-air` (iPhone Air), `phone-iphone-17-pro` (iPhone 17 Pro), `phone-iphone-17-pro-max` (iPhone 17 Pro Max), `tablet-ipad` (iPad 11th gen), `tablet-ipad-mini` (iPad mini), `tablet-ipad-pro-11` (iPad Pro 11") |
 | Live site, daily | `production-mobile`: Pixel 7 | `production-mobile-safari`: iPhone 15 |
-| Real devices, switched off | Samsung Galaxy S23 (Android 13), Google Pixel 8 (Android 14), Chrome | iPhone 15 (iOS 17), iPhone 14 (iOS 16), Safari |
+| Real devices, switched off | Samsung Galaxy S24 (Android 14), Galaxy S23 (Android 13), Google Pixel 9 (Android 15), Pixel 8 (Android 14), Chrome | iPhone 16 (iOS 18), iPhone 15 (iOS 17), iPhone 14 (iOS 16), iPad Air 13" (iPadOS 18), Safari |
 
 Desktop browsers, cross-browser job and daily report: `chrome` (branded Google Chrome), `edge` (Microsoft
 Edge), `firefox` and `safari` (WebKit, the engine behind Safari on macOS). They run every regression test
@@ -321,3 +321,53 @@ Testing on real phones is prepared but **not in use**. There are two routes: the
 on BrowserStack, and an Appium config (`tests/appium/`) that drives the phone's own Chrome or Safari.
 Both are blocked unless `REAL_DEVICE_TESTS=on` is set, so neither can start by accident.
 [browserstack.md](browserstack.md) explains both and how to switch them on.
+
+## 10. Skipped, flaky and polluting tests
+
+**Skipped tests.** Each device project only gets the tests that can run on it (see `regression()`
+in `playwright.config.ts`): the phone-layout checks (`mobile.spec.ts`) only on screens up to 600px,
+the layout-shift checks (`layout-stability.spec.ts`) only in Chromium, and hover tests (tagged
+`@hover`) only where there's a mouse. So a skip in the report means something at run time, such as
+headless Firefox on Linux having no WebGL, where the 3D tests check the "can't draw 3D" fallback instead.
+
+**Flaky tests.** CI retries a failed end-to-end test twice, and a test that passes on a retry is
+reported as flaky. Two causes were fixed in December 2026:
+
+- Pages could stay on their loading spinner when the background prefetch finished between a page's
+  first render and its effect (`usePageContent`, `useRunningStats`). Seen mostly in WebKit on CI.
+  `tests/unit/usePageContent.race.test.tsx` forces that timing.
+- Playwright's Firefox driver sometimes loses track of a navigation on a busy runner, although the
+  page has loaded. `support/fixtures.ts` makes Firefox's `goto` read the page's own `readyState`.
+
+**Polluting tests.** A polluter leaves state behind (a cache, a mock, storage, a Spring bean), so a
+later test, the victim, fails only after it has run. The report names the victim, not the culprit.
+`npm run find-polluter` finds it the way the Heavy Pill puzzle finds the heavy bottle with one
+weighing: it runs a group of earlier tests and then the victim, and halves the suspects each time
+(log2(N) halvings, at most two runs each; 1,000 tests take 20 runs at most). If two tests only fail
+together, it narrows down to that pair. The Metrics page shows a worked example in 3D.
+
+```bash
+npm run find-polluter -- unit "tests/unit/Contact.test.tsx > Contact page > when sending goes wrong > lets the visitor try again after an error"
+npm run find-polluter -- e2e "regression/contact.spec.ts › contact form › sends the message and confirms it" --project=desktop
+npm run find-polluter -- api "ContactServiceTest#aFailedSaveIsReported" --repeat=3
+```
+
+`--repeat=N` runs each group N times, for a victim that only fails some of the time.
+
+## 11. Recording of tests running (Metrics page)
+
+The Metrics page shows a short video of five end-to-end checks running (navigation, keyboard search,
+contact-form validation, the testimonials carousel, and the 3D dashboard with the polluter search),
+each captioned with its name and then its result.
+
+- **Lives in:** `tests/e2e/showcase/showcase.spec.ts` (the `showcase` Playwright project, slowed down to be watchable).
+- **Runs:** the daily workflow's "Recording of tests running" job, against the local build with
+  mocked APIs, except the dashboard, which shows the real daily report.
+- **Costs the site nothing:** the video (about 1.6 MB), its poster and `showcase.json` are published with
+  the report on GitHub Pages, not served by CloudFront, and the page loads none of the video until the
+  visitor presses play (`preload="none"`). The Content-Security-Policy allows media and images from
+  `https://shane24sweeney.github.io` for this.
+
+```bash
+npm run build && npm run test:showcase   # writes showcase-output/
+```

@@ -42,7 +42,7 @@ test.describe('analytics page', () => {
     await then('Ireland is marked as selected', () => expect(ireland).toHaveAttribute('aria-pressed', 'true'));
   });
 
-  test('hovering a bar on the globe names the country; selecting it marks it in the list', async ({ page, isMobile }) => {
+  test('hovering a bar on the globe names the country; selecting it marks it in the list', { tag: '@hover' }, async ({ page, isMobile }) => {
     test.skip(isMobile, 'touch screens have no hover');
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const globe = page.getByTestId('visitor-globe');
@@ -78,7 +78,7 @@ test.describe('analytics page', () => {
     await then('no tooltip is left behind', () => expect(tip).toBeHidden());
   });
 
-  test('a single visitor reads "1 visitor", and a country with no place on the map is only listed', async ({ page, isMobile }) => {
+  test('a single visitor reads "1 visitor", and a country with no place on the map is only listed', { tag: '@hover' }, async ({ page, isMobile }) => {
     test.skip(isMobile, 'touch screens have no hover');
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const countries = [...sample.countries.slice(0, 11).map((c) => ({ ...c, users: 1, sessions: 1 })), { code: 'ZZ', name: 'Unknown region', users: 1, sessions: 1 }];
@@ -136,7 +136,7 @@ test.describe('analytics page', () => {
     });
   });
 
-  test('hovering an atom shows what it stands for and its numbers', async ({ page, isMobile }) => {
+  test('hovering an atom shows what it stands for and its numbers', { tag: '@hover' }, async ({ page, isMobile }) => {
     test.skip(isMobile, 'touch screens have no hover');
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const molecule = page.getByTestId('visitor-molecule');

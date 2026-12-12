@@ -1,0 +1,32 @@
+{
+  "recordedAt": "2026-12-12T09:15:00Z",
+  "video": "showcase.webm",
+  "poster": "poster.jpg",
+  "tests": [
+    {
+      "title": "the navigation opens every section",
+      "status": "passed",
+      "durationMs": 4100
+    },
+    {
+      "title": "site search opens a page from the keyboard",
+      "status": "passed",
+      "durationMs": 3900
+    },
+    {
+      "title": "the contact form says which fields are blank and sends nothing",
+      "status": "passed",
+      "durationMs": 4300
+    },
+    {
+      "title": "the testimonials carousel moves to the next testimonial",
+      "status": "passed",
+      "durationMs": 2100
+    },
+    {
+      "title": "the quality dashboard draws every test in 3D and finds a polluting test",
+      "status": "passed",
+      "durationMs": 6800
+    }
+  ]
+}
