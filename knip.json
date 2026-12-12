@@ -1,0 +1,14 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": [
+    "playwright.browserstack.config.ts",
+    "tests/appium/wdio.conf.ts",
+    "tests/appium/specs/**/*.ts",
+    "tests/e2e/support/reporters/*.ts",
+    "scripts/**/*.mjs"
+  ],
+  "ignore": ["scripts/**/*.d.mts"],
+  "ignoreExportsUsedInFile": true,
+  "ignoreDependencies": ["playwright", "axe-core", "@wdio/globals"],
+  "ignoreBinaries": ["mvn", "jmeter"]
+}

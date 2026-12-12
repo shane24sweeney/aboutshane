@@ -195,6 +195,10 @@ jobs:
 
   smoke:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # Opens, updates or closes the "Browser console errors on the live site" issue.
+      issues: write
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -206,6 +210,12 @@ jobs:
       - run: npm run test:smoke
         env:
           SKIP_WEBSERVER: '1'
+      # Console errors on the live site become one GitHub issue, closed on the first clean morning.
+      - name: Report browser console errors as an issue
+        if: ${{ !cancelled() }}
+        run: node scripts/console-issue.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
@@ -213,6 +223,8 @@ jobs:
           path: |
             playwright-report
             test-results
+            console-errors
+          if-no-files-found: ignore
           retention-days: 14
 
   # The request behind every button, under light load. Defaults stay under the API's 2 req/s throttle.

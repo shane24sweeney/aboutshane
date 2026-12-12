@@ -152,7 +152,7 @@ export default defineConfig({
     ).map(([name, device]) => ({
       name,
       testMatch: [/smoke\/.*\.spec\.ts/, /regression\/mobile\.spec\.ts/],
-      grep: /is up|renders content from the live API|phone layout/,
+      grep: /is up|renders content from the live API|phone layout|logs no errors to the console/,
       use: { ...devices[device], baseURL: productionURL },
     })),
   ],

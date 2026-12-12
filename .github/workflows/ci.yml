@@ -28,6 +28,8 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
+      # No unused files, exports or dependencies (knip.json lists the entry points).
+      - run: npm run unused
       - run: npm test
       - run: npm run build
       - uses: actions/upload-artifact@v7
