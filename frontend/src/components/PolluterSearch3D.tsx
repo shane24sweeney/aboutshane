@@ -61,6 +61,7 @@ function PolluterSearch3D({ total, polluter, steps, step }: PolluterSearch3DProp
   useEffect(() => {
     const host = stage.current;
     if (!host || !supported) return;
+    const stageEl: HTMLDivElement = host;
     const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -121,11 +122,21 @@ function PolluterSearch3D({ total, polluter, steps, step }: PolluterSearch3DProp
     camera.position.set(-2, 9, 11);
     controls.target.set(S * 0.6, 0.4, 0);
 
+    // Draws only while something moves (boxes easing to a step, or the view turning after a drag),
+    // then rests until the next step, drag or resize: a still scene costs nothing, which matters on
+    // phones and on computers drawing WebGL without a graphics chip.
+    let frame = 0;
+    const wake = () => {
+      if (!frame) frame = requestAnimationFrame(tick);
+    };
+    controls.addEventListener('change', wake);
+
     const resize = () => {
       const { clientWidth: w, clientHeight: h } = host;
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
+      wake();
     };
     const observer = new ResizeObserver(resize);
     observer.observe(host);
@@ -140,30 +151,36 @@ function PolluterSearch3D({ total, polluter, steps, step }: PolluterSearch3DProp
         box.scale = t.scale;
       });
       victimMaterial.color.set(target.victim);
+      wake();
     };
 
     const v = new THREE.Vector3();
-    let frame = 0;
-    const tick = () => {
+    function tick() {
+      frame = 0;
       // Ease each box toward its place; with reduced motion, jump straight there.
       const ease = reduceMotion ? 1 : 0.15;
+      let moving = false;
       for (const box of boxes) {
         const y = 0.4 * box.scale + box.lift;
-        box.mesh.position.y += (y - box.mesh.position.y) * ease;
-        const s = box.mesh.scale.x + (box.scale - box.mesh.scale.x) * ease;
-        box.mesh.scale.setScalar(s);
+        const dy = y - box.mesh.position.y;
+        const ds = box.scale - box.mesh.scale.x;
+        if (Math.abs(dy) > 0.001 || Math.abs(ds) > 0.001) moving = true;
+        box.mesh.position.y += dy * ease;
+        box.mesh.scale.setScalar(box.mesh.scale.x + ds * ease);
       }
-      controls.update();
+      // True while the view is still turning after a drag (damping).
+      if (controls.update()) moving = true;
       renderer.render(scene, camera);
       v.set(victim.position.x, 1.8, victim.position.z).project(camera);
-      label.style.transform = `translate(${((v.x + 1) / 2) * host.clientWidth}px, ${((1 - v.y) / 2) * host.clientHeight}px) translate(-50%, -100%)`;
-      frame = requestAnimationFrame(tick);
-    };
+      label.style.transform = `translate(${((v.x + 1) / 2) * stageEl.clientWidth}px, ${((1 - v.y) / 2) * stageEl.clientHeight}px) translate(-50%, -100%)`;
+      if (moving) wake();
+    }
     tick();
 
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
+      controls.removeEventListener('change', wake);
       controls.dispose();
       label.remove();
       disposables.forEach((d) => d.dispose());
