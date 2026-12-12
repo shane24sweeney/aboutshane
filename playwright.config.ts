@@ -128,12 +128,33 @@ export default defineConfig({
         ['phone-galaxy-z-fold-7', 'Galaxy Z Fold 7'],
       ] as const
     ).map(([name, device]) => regression(name, device)),
-    // A short recording of a few checks, slowed down to be watchable, for the Metrics page. Run by
-    // the daily workflow (`npm run test:showcase`); tests/e2e/showcase/showcase.spec.ts explains.
+    // Short recordings of checks, slowed down to be watchable, for the How we test and Metrics pages. Run by
+    // the daily workflow (`npm run test:showcase`); tests/e2e/showcase/recorder.ts explains. Each reel
+    // runs in its own engine: *.webkit.spec.ts in WebKit, *.firefox.spec.ts in Firefox, the rest in Chromium.
     {
       name: 'showcase',
       testDir: './tests/e2e/showcase',
+      testIgnore: /\.(webkit|firefox)\.spec\.ts$/,
       use: { ...devices['Desktop Chrome'], baseURL: localURL, launchOptions: { slowMo: 300 } },
+    },
+    {
+      name: 'showcase-webkit',
+      testDir: './tests/e2e/showcase',
+      testMatch: /\.webkit\.spec\.ts$/,
+      use: { ...devices['Desktop Safari'], baseURL: localURL, launchOptions: { slowMo: 300 } },
+    },
+    {
+      name: 'showcase-firefox',
+      testDir: './tests/e2e/showcase',
+      testMatch: /\.firefox\.spec\.ts$/,
+      use: {
+        ...devices['Desktop Firefox'],
+        baseURL: localURL,
+        // WebGL for the 3D charts: on the Linux runners Firefox needs a window on a virtual display
+        // (xvfb-run, HEADED_FIREFOX=1) and these prefs to use the software renderer.
+        ...(process.env.HEADED_FIREFOX ? { headless: false } : {}),
+        launchOptions: { slowMo: 300, firefoxUserPrefs: { 'webgl.force-enabled': true, 'webgl.disable-fail-if-major-performance-caveat': true } },
+      },
     },
     // Smoke: read-only checks against the live site and API.
     {

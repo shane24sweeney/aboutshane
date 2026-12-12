@@ -98,9 +98,11 @@ function readPlaywright(dir) {
   const devices = new Map();
   const cells = new Map(); // "<file>|<project>" -> counts and test names, for the 3D grid
   const failures = [];
+  const distinct = new Set(); // each test once, however many devices ran it (for the test pyramid)
   const walk = (suite, path) => {
     for (const spec of suite.specs ?? []) {
       for (const test of spec.tests) {
+        distinct.add(`${spec.file}|${[...path.slice(1), spec.title].join(' › ')}`);
         const outcome = { expected: 'passed', unexpected: 'failed', flaky: 'flaky', skipped: 'skipped' }[test.status];
         const device = devices.get(test.projectName) ?? { passed: 0, failed: 0, flaky: 0, skipped: 0 };
         devices.set(test.projectName, device);
@@ -127,7 +129,7 @@ function readPlaywright(dir) {
   for (const suite of json.suites) walk(suite, [suite.title]);
   const totals = { passed: json.stats.expected, failed: json.stats.unexpected, flaky: json.stats.flaky, skipped: json.stats.skipped };
   const total = Object.values(totals).reduce((a, b) => a + b, 0);
-  return { totals, total, devices, cells, failures, duration: json.stats.duration };
+  return { totals, total, devices, cells, failures, distinct: distinct.size, duration: json.stats.duration };
 }
 
 // ---- JMeter --------------------------------------------------------------------------------
@@ -666,7 +668,7 @@ writeFileSync(join(site, '3d.html'), gridPage({ rows: gridRows, columns: gridCol
 writeFileSync(join(site, 'history.json'), JSON.stringify(history, null, 2));
 // The same numbers as data, for the Metrics page on selenium-automation.com (GitHub Pages
 // lets any site read it). Grid links are relative to this site.
-const playwrightJson = (d) => d && { totals: d.totals, total: d.total, duration: d.duration, devices: d.devices.size };
+const playwrightJson = (d) => d && { totals: d.totals, total: d.total, distinct: d.distinct, duration: d.duration, devices: d.devices.size };
 const devJson = (d) => d && { totals: d.totals, total: d.total, duration: d.duration, files: d.files.length, coverage: d.coverage };
 const deviceJson = (data, device) => {
   if (!data) return null;

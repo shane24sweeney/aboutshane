@@ -21,6 +21,7 @@ describe('routing', () => {
     ['/charity', 'Giving back'],
     ['/running', 'Running'],
     ['/metrics', 'Quality dashboard'],
+    ['/how-we-test', 'How we test'],
     ['/analytics', 'Site analytics'],
   ])('%s renders a single page heading "%s"', async (path, heading) => {
     renderAt(path);

@@ -8,6 +8,7 @@ export const pages = [
   { path: '/education', group: 'Experience', tab: 'Education', heading: 'Education' },
   { path: '/testimonials', group: 'Experience', tab: 'Testimonials', heading: 'Testimonials' },
   { path: '/metrics', group: 'Projects', tab: 'Quality dashboard', heading: 'Quality dashboard' },
+  { path: '/how-we-test', group: 'Projects', tab: 'How we test', heading: 'How we test' },
   { path: '/analytics', group: 'Projects', tab: 'Site analytics', heading: 'Site analytics' },
   { path: '/about', group: 'About', tab: 'About me', heading: 'About Shane' },
   { path: '/running', group: 'About', tab: 'Running', heading: 'Running' },

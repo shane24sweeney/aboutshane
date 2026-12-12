@@ -1,0 +1,296 @@
+/* How we test: shares the dashboard's cards and colours (Metrics.css). */
+.how-page p {
+  line-height: 1.55;
+}
+
+.how-two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 8px 28px;
+  margin: 12px 0 8px;
+}
+
+.how-list {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.how-list li {
+  margin-bottom: 8px;
+}
+
+.how-matrix table {
+  width: auto;
+  min-width: 100%;
+}
+
+.how-matrix th[scope='row'] {
+  white-space: nowrap;
+  text-align: left;
+}
+
+/* Column names stand on end so the grid stays narrow. */
+.how-matrix-column {
+  display: inline-block;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  max-height: 9.5em;
+  font-weight: 500;
+  font-size: 0.8rem;
+}
+
+.how-cell {
+  min-width: 26px;
+  text-align: center;
+  font-weight: 700;
+}
+
+.how-cell.result-passed {
+  color: var(--pass);
+  background: rgba(63, 185, 80, 0.12);
+}
+
+.how-cell.result-flaky {
+  color: var(--flaky);
+  background: rgba(210, 153, 34, 0.16);
+}
+
+.how-cell.result-failed {
+  color: var(--fail);
+  background: rgba(255, 123, 114, 0.16);
+}
+
+.how-legend {
+  margin-top: 8px;
+}
+
+.how-reels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 24px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.how-reel h3 {
+  margin-bottom: 2px;
+}
+
+.how-reel .test-video-stage {
+  margin: 10px 0 8px;
+}
+
+/* Phone recordings are tall: show them whole inside the 16:9 stage. */
+.how-reel .test-video-play img,
+.how-reel video {
+  object-fit: contain;
+}
+
+/* The two quotes: a featured band under the page intro, meant to stand out. */
+.how-quotes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 20px;
+  margin: 0 0 28px;
+}
+
+.how-quote {
+  position: relative;
+  margin: 0;
+  padding: clamp(28px, 4vw, 40px) clamp(22px, 3vw, 34px) clamp(20px, 3vw, 28px);
+  border: 1px solid rgba(245, 200, 107, 0.45);
+  border-radius: 18px;
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(245, 200, 107, 0.16) 0%, transparent 60%),
+    linear-gradient(145deg, #23282f 0%, #15181c 100%);
+  box-shadow:
+    0 18px 44px rgba(0, 0, 0, 0.4),
+    0 0 42px rgba(245, 200, 107, 0.12);
+  overflow: hidden;
+}
+
+/* A large opening quotation mark behind the words. */
+.how-quote::before {
+  content: '\201C';
+  position: absolute;
+  top: -0.18em;
+  left: 0.12em;
+  color: var(--site-title-accent);
+  font: 700 7.5rem/1 Georgia, 'Times New Roman', serif;
+  opacity: 0.28;
+  pointer-events: none;
+}
+
+.how-quote blockquote {
+  position: relative;
+  margin: 0 0 14px;
+  color: var(--site-title-accent);
+  font: italic 600 clamp(1.3rem, 2.6vw, 1.75rem) / 1.35 Georgia, 'Times New Roman', serif;
+}
+
+.how-quote blockquote p {
+  margin: 0;
+}
+
+/* The English under "Ancora imparo." */
+.how-quote blockquote span {
+  display: block;
+  margin-top: 6px;
+  color: var(--site-text);
+  font-size: 0.75em;
+}
+
+.how-quote figcaption {
+  position: relative;
+  color: var(--site-text-muted);
+  font-size: 0.85rem;
+}
+
+.how-quote figcaption::before {
+  content: '\2014\00a0';
+}
+
+.how-quote figcaption small {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.75rem;
+  opacity: 0.8;
+}
+
+/* The portrait: a round frame with a gold ring, beside the words on wide cards, above them on narrow. */
+.how-quote {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas: 'portrait words' 'portrait caption';
+  column-gap: 22px;
+  align-items: center;
+}
+
+.how-quote blockquote {
+  grid-area: words;
+  align-self: end;
+}
+
+.how-quote figcaption {
+  grid-area: caption;
+  align-self: start;
+}
+
+.how-portrait {
+  grid-area: portrait;
+  position: relative;
+  z-index: 1;
+  width: clamp(104px, 14vw, 150px);
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid var(--site-title-accent);
+  box-shadow:
+    0 0 0 6px rgba(245, 200, 107, 0.14),
+    0 12px 30px rgba(0, 0, 0, 0.5);
+}
+
+@media (max-width: 520px) {
+  .how-quote {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'portrait' 'words' 'caption';
+    row-gap: 14px;
+    justify-items: center;
+    text-align: center;
+  }
+}
+
+.how-page code {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* The pyramid: centred bars, widest at the base, each with its numbers underneath. */
+.how-pyramid {
+  display: grid;
+  gap: 14px;
+  margin: 18px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.how-layer {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.how-layer-bar {
+  display: block;
+  box-sizing: border-box;
+  min-width: 9rem;
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: #0d1117;
+  font-weight: 700;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+}
+
+.how-layer-0 .how-layer-bar {
+  background: linear-gradient(90deg, #f5a97f, #f5c86b);
+}
+
+.how-layer-1 .how-layer-bar {
+  background: linear-gradient(90deg, #f5c86b, #d8e07a);
+}
+
+.how-layer-2 .how-layer-bar {
+  background: linear-gradient(90deg, #9fdc8c, #79d2c0);
+}
+
+.how-layer-3 .how-layer-bar {
+  background: linear-gradient(90deg, #79d2c0, #83b9ff);
+}
+
+.how-layer-text {
+  max-width: 46rem;
+  font-size: 0.92rem;
+}
+
+.how-tmmi th[scope='rowgroup'] {
+  vertical-align: top;
+  white-space: nowrap;
+  color: var(--site-title-accent);
+}
+
+.how-tmmi th[scope='row'] {
+  text-align: left;
+  font-weight: 600;
+}
+
+.how-tmmi td {
+  vertical-align: top;
+}
+
+.how-rating {
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+/* Words, not numbers: left-aligned and wrapping (the dashboard's tables right-align numbers). */
+.how-tmmi th,
+.how-tmmi td {
+  text-align: left;
+  white-space: normal;
+}
+
+.how-tmmi td:last-child {
+  min-width: 18rem;
+}
+
+.how-tmmi th[scope='row'] {
+  vertical-align: top;
+}
+
+.how-tmmi td.how-rating {
+  white-space: nowrap;
+}

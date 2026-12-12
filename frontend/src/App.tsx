@@ -19,8 +19,9 @@ const Resume = lazy(pageModules['/resume']);
 const Running = lazy(pageModules['/running']);
 const Testimonials = lazy(pageModules['/testimonials']);
 const Analytics = lazy(pageModules['/analytics']);
+const HowWeTest = lazy(pageModules['/how-we-test']);
 
-const PREFETCH = ['/home', '/resume', '/about', '/contact', '/testimonials', '/education', '/charity', '/running', '/metrics', '/analytics'];
+const PREFETCH = ['/home', '/resume', '/about', '/contact', '/testimonials', '/education', '/charity', '/running', '/metrics', '/how-we-test', '/analytics'];
 
 /** Routes and layout; the router itself is supplied by the caller so tests can use a MemoryRouter. */
 function App() {
@@ -48,6 +49,7 @@ function App() {
               <Route path="/charity" element={<Charity />} />
               <Route path="/running" element={<Running />} />
               <Route path="/metrics" element={<Metrics />} />
+              <Route path="/how-we-test" element={<HowWeTest />} />
               <Route path="/analytics" element={<Analytics />} />
               <Route path="*" element={<Navigate to="/home" replace />} />
             </Routes>

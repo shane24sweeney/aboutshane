@@ -21,7 +21,7 @@ describe('navigation groups', () => {
   it('puts every page in exactly one group, and each group’s tile opens its first page', () => {
     const paths = NAV_GROUPS.flatMap((g) => g.pages.map((p) => p.to));
     expect(new Set(paths).size).toBe(paths.length);
-    expect(paths.sort()).toEqual(['/about', '/analytics', '/charity', '/contact', '/education', '/home', '/metrics', '/resume', '/running', '/testimonials']);
+    expect(paths.sort()).toEqual(['/about', '/analytics', '/charity', '/contact', '/education', '/home', '/how-we-test', '/metrics', '/resume', '/running', '/testimonials']);
     for (const group of NAV_GROUPS) expect(group.to).toBe(group.pages[0]!.to);
   });
 

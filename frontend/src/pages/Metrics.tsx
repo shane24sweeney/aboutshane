@@ -1,10 +1,12 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { fetchMetrics, METRICS_TIMEOUT_MS, REPORT_URL, updatedAt } from '../api/metrics';
+import { lazy, Suspense, useRef, useState } from 'react';
+import { Link } from 'react-router';
+import { REPORT_URL, updatedAt } from '../api/metrics';
 import type { Metrics as MetricsData, Status } from '../api/metrics';
 import Donut from '../components/Donut';
 import PageLoading from '../components/PageLoading';
 import PolluterSearch from '../components/PolluterSearch';
 import TestVideo from '../components/TestVideo';
+import { useMetrics } from '../hooks/useMetrics';
 // The 3D grid's stylesheet ships with the page (only the three.js code is lazy), so the Suspense
 // placeholder below already has the stage's size and nothing shifts when the 3D view arrives.
 import '../components/TestGrid3D.css';
@@ -13,8 +15,6 @@ import './Metrics.css';
 // three.js is large, so the 3D chart loads only when this page does.
 const TestGrid3D = lazy(() => import('../components/TestGrid3D'));
 
-type State = { status: 'loading' } | { status: 'ready'; data: MetricsData } | { status: 'error' };
-
 const ICONS: Record<Status, string> = { passed: '✓', failed: '✕', flaky: '!', skipped: '–' };
 const ORDER: Status[] = ['failed', 'flaky', 'skipped', 'passed'];
 
@@ -22,25 +22,6 @@ const duration = (ms: number) =>
   ms >= 60_000 ? `${Math.floor(ms / 60_000)}m ${Math.round((ms % 60_000) / 1000)}s` : `${Math.round(ms / 1000)}s`;
 const percent = (part: number, whole: number) => (whole ? `${((part / whole) * 100).toFixed(part === whole ? 0 : 1)}%` : '–');
 const shortDate = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-
-function useMetrics(): State {
-  const [state, setState] = useState<State>({ status: 'loading' });
-  useEffect(() => {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), METRICS_TIMEOUT_MS);
-    let active = true;
-    fetchMetrics(controller.signal)
-      .then((data) => active && setState({ status: 'ready', data }))
-      .catch(() => active && setState({ status: 'error' }))
-      .finally(() => clearTimeout(timeout));
-    return () => {
-      active = false;
-      clearTimeout(timeout);
-      controller.abort();
-    };
-  }, []);
-  return state;
-}
 
 /** The tests behind one bar of the 3D chart (or one cell of its table). */
 function SelectedBar({ data, cellKey }: { data: MetricsData; cellKey: string | null }) {
@@ -376,7 +357,7 @@ function Metrics() {
       <h1>Quality dashboard</h1>
       <p className="metrics-lede">
         How this site is built and tested, updated every morning: unit and API tests with code coverage, end-to-end tests on
-        desktop and phones, the live site, and a load test.
+        desktop and phones, the live site, and a load test. <Link to="/how-we-test">Why these tests? See how we test →</Link>
       </p>
       {state.status === 'loading' && <PageLoading />}
       {state.status === 'error' && (

@@ -20,7 +20,7 @@ const build = new URL('frontend/build/', root);
 const SITE = 'https://selenium-automation.com';
 
 /** The routes the app serves; keep in step with App.tsx and the routing rules above. */
-export const PAGES = ['home', 'about', 'contact', 'resume', 'testimonials', 'education', 'charity', 'running', 'metrics', 'analytics'];
+export const PAGES = ['home', 'about', 'contact', 'resume', 'testimonials', 'education', 'charity', 'running', 'metrics', 'how-we-test', 'analytics'];
 
 /** Each page's name in the menu, in the app's order. */
 const LABELS = {
@@ -29,6 +29,7 @@ const LABELS = {
   education: 'Education',
   testimonials: 'Testimonials',
   metrics: 'Quality dashboard',
+  'how-we-test': 'How we test',
   analytics: 'Site analytics',
   about: 'About me',
   running: 'Running',
@@ -109,6 +110,17 @@ const bodies = {
     `<h1>Quality dashboard</h1><p>How this site is built and tested, updated every morning: unit and API tests with code ` +
     `coverage, end-to-end tests on desktop and phones, the live site, and a load test.</p>` +
     `<p><a href="https://shane24sweeney.github.io/aboutshane/">The daily quality report</a></p>`,
+
+  'how-we-test': () =>
+    `<h1>How we test</h1><p>The strategy behind the quality dashboard, told with three ideas from Einstein's 1905 papers: ` +
+    `relativity (the same rules in every browser, screen, time zone and network), time dilation (tests that slow, shift and ` +
+    `fast-forward time) and Brownian motion (reading flaky tests as a measured rate). With daily recordings of the tests ` +
+    `running on a desktop, an iPhone, an Android phone and Firefox, for accessibility, security and time.</p>` +
+    `<p>Also: the test automation pyramid, counted from the daily report, and a self-assessment against the five TMMi ` +
+    `(Test Maturity Model integration) levels.</p>` +
+    `<blockquote><p>Life is like riding a bicycle. To keep your balance, you must keep moving.</p></blockquote>` +
+    `<p>Albert Einstein, in a letter to his son Eduard, 1930</p>` +
+    `<blockquote><p>Ancora imparo (I am still learning).</p></blockquote><p>Traditionally attributed to Michelangelo</p>`,
 
   analytics: () =>
     `<h1>Site analytics</h1><p>Who visits this site, from where (the US or abroad), and how fast it is for them, from ` +

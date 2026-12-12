@@ -115,8 +115,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:showcase
+      - run: npx playwright install --with-deps chromium webkit firefox
+      # Firefox records with a (virtual) display: headless Firefox on Linux has no WebGL for the 3D charts.
+      - run: xvfb-run -a npm run test:showcase
+        env:
+          HEADED_FIREFOX: 1
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
