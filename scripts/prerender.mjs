@@ -5,6 +5,9 @@
 //   the HTML without running JavaScript (resume parsers, recruiter tools, plain crawlers). Browsers
 //   with JavaScript ignore <noscript>, so visitors see the app exactly as before.
 // - its canonical link and og:url point at the page itself.
+// - its <noscript> also has the site menu and footer as real links, so a crawler can find every
+//   page, and its <head> describes Shane as structured data (schema.org Person, JSON-LD).
+// The site's root (/) gets the home page's HTML, and sitemap.xml lists every page.
 //
 // CloudFront (SpaRoutingFunction in infra/template.yaml) and the local preview server
 // (frontend/vite.config.ts) map /<page> to /<page>/index.html. Run on its own with
@@ -18,6 +21,22 @@ const SITE = 'https://selenium-automation.com';
 
 /** The routes the app serves; keep in step with App.tsx and the routing rules above. */
 export const PAGES = ['home', 'about', 'contact', 'resume', 'testimonials', 'education', 'charity', 'running', 'metrics', 'analytics'];
+
+/** Each page's name in the menu, in the app's order. */
+const LABELS = {
+  home: 'Home',
+  resume: 'Résumé',
+  education: 'Education',
+  testimonials: 'Testimonials',
+  metrics: 'Quality dashboard',
+  analytics: 'Site analytics',
+  about: 'About me',
+  running: 'Running',
+  charity: 'Giving back',
+  contact: 'Contact',
+};
+const LINKEDIN = 'https://linkedin.com/in/shane-sweeney-37a934135';
+const GITHUB = 'https://github.com/shane24sweeney';
 
 const content = (name) => JSON.parse(readFileSync(new URL(`content/${name}.json`, root), 'utf8'));
 
@@ -111,17 +130,65 @@ const bodies = {
   },
 };
 
-const template = readFileSync(new URL('index.html', build), 'utf8');
+const menu = `<nav aria-label="Site pages"><ul>${Object.entries(LABELS)
+  .map(([page, label]) => `<li><a href="/${page}">${escape(label)}</a></li>`)
+  .join('')}</ul></nav>`;
+const footer =
+  `<footer><p><a href="${LINKEDIN}">LinkedIn</a> · <a href="${GITHUB}">GitHub</a> · <a href="/contact">Contact</a></p>` +
+  `<p><a href="/sitemap.xml">Site map</a></p></footer>`;
+
+/** Who Shane is, for search engines: schema.org Person and WebSite, as JSON-LD. */
+function structuredData() {
+  const location = profile.meta.split('·').pop().trim(); // "Kennesaw, GA"
+  const [locality, region] = location.split(',').map((part) => part.trim());
+  const graph = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Person',
+        '@id': `${SITE}/#shane`,
+        name: profile.name,
+        jobTitle: profile.headline.split(' · '),
+        description: profile.summary[0].replace(/\*\*/g, ''),
+        url: `${SITE}/home`,
+        image: `${SITE}/og-image.png`,
+        address: { '@type': 'PostalAddress', addressLocality: locality, addressRegion: region, addressCountry: 'US' },
+        knowsAbout: profile.strengths,
+        sameAs: [LINKEDIN, GITHUB, content('running').profile.href],
+      },
+      { '@type': 'WebSite', '@id': `${SITE}/#site`, name: profile.name, url: `${SITE}/home`, publisher: { '@id': `${SITE}/#shane` } },
+    ],
+  };
+  // "<" escaped so nothing in the content can end the <script> early.
+  return `<script type="application/ld+json">${JSON.stringify(graph).replaceAll('<', '\\u003c')}</script>`;
+}
+
+const template = readFileSync(new URL('index.html', build), 'utf8')
+  // A second run starts from an already pre-rendered index.html: drop the structured data it added.
+  .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, '');
 const noscript = /<noscript>[\s\S]*?<\/noscript>/;
 if (!noscript.test(template)) throw new Error('frontend/build/index.html has no <noscript> to fill');
-
-for (const page of PAGES) {
+if (!template.includes('</head>')) throw new Error('frontend/build/index.html has no </head>');
+const render = (page) => {
   const url = `${SITE}/${page}`;
-  const html = template
+  return template
     .replace('<link rel="canonical" href="https://selenium-automation.com/home" />', `<link rel="canonical" href="${url}" />`)
     .replace('<meta property="og:url" content="https://selenium-automation.com/home" />', `<meta property="og:url" content="${url}" />`)
-    .replace(noscript, `<noscript>${bodies[page]()}<p>Turn on JavaScript for the full site.</p></noscript>`);
+    .replace('</head>', `${structuredData()}</head>`)
+    .replace(noscript, `<noscript>${menu}<main>${bodies[page]()}<p>Turn on JavaScript for the full site.</p></main>${footer}</noscript>`);
+};
+for (const page of PAGES) {
   mkdirSync(new URL(`${page}/`, build), { recursive: true });
-  writeFileSync(new URL(`${page}/index.html`, build), html);
+  writeFileSync(new URL(`${page}/index.html`, build), render(page));
 }
-console.log(`Pre-rendered ${PAGES.length} pages into frontend/build/<page>/index.html`);
+// The bare domain is what people type and what site checkers test: give it the home page.
+writeFileSync(new URL('index.html', build), render('home'));
+
+const today = new Date().toISOString().slice(0, 10);
+writeFileSync(
+  new URL('sitemap.xml', build),
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+    PAGES.map((page) => `  <url><loc>${SITE}/${page}</loc><lastmod>${today}</lastmod><priority>${page === 'home' ? '1.0' : '0.8'}</priority></url>\n`).join('') +
+    `</urlset>\n`,
+);
+console.log(`Pre-rendered ${PAGES.length} pages and the root into frontend/build/, with sitemap.xml`);

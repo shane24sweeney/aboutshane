@@ -96,6 +96,25 @@ test.describe('production smoke', () => {
     });
   });
 
+  test('crawlers and site checkers get the home page at the bare domain, a sitemap, and real 404s', async ({ request }) => {
+    const home = await when('the bare domain is read without JavaScript', async () => (await request.get('/')).text());
+    await then('it is the home page, with links to the other pages and structured data', () => {
+      expect(home).toContain('<h1>Shane James Sweeney</h1>');
+      expect(home).toContain('<a href="/resume">');
+      expect(home).toContain('application/ld+json');
+    });
+    await and('the sitemap lists the pages', async () => {
+      const sitemap = await request.get('/sitemap.xml');
+      expect(sitemap.status()).toBe(200);
+      expect(await sitemap.text()).toContain('<loc>https://selenium-automation.com/resume</loc>');
+    });
+    await and('an address that is not a page answers 404, with links back into the site', async () => {
+      const missing = await request.get('/this-page-does-not-exist');
+      expect(missing.status()).toBe(404);
+      expect(await missing.text()).toContain('<a href="/home">Home</a>');
+    });
+  });
+
   test('unknown API paths return 404 instead of the web page', { tag: '@negative' }, async ({ request }) => {
     await given('the live API', () => {});
     const response = await when('a path that does not exist is requested', () => request.get('/api/does-not-exist'));

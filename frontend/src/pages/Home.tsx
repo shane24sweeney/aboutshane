@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 import { FaEnvelope, FaGithub, FaLinkedin } from 'react-icons/fa';
 import { Link } from 'react-router';
-import shane from '../assets/Shane.jpg';
+import shane from '../assets/Shane.webp';
 import PageLoading from '../components/PageLoading';
 import { usePageContent } from '../hooks/usePageContent';
 import './Home.css';

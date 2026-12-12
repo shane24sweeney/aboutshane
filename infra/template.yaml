@@ -75,17 +75,40 @@ Resources:
       Name: !Sub '${ProjectName}-spa-routing'
       AutoPublish: true
       FunctionConfig:
-        Comment: Serve pre-rendered pages, and /index.html for other extensionless paths
+        Comment: Serve pre-rendered pages and the home page at /; answer 404 for other page paths
         Runtime: cloudfront-js-2.0
+      # Paths with a dot are files (assets, robots.txt, sitemap.xml) and go to S3 as they are.
+      # Any other path that isn't a page gets a real 404 with links back into the site, so search
+      # engines and site checkers never see a "soft 404" (a missing page answered with 200).
       FunctionCode: |
         var PAGES = ['/home', '/about', '/contact', '/resume', '/testimonials', '/education', '/charity', '/running', '/metrics', '/analytics'];
+        var NOT_FOUND = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
+          '<meta name="robots" content="noindex"><title>Page not found | Shane James Sweeney</title>' +
+          '<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#14161a;color:#e8eaed;font:16px/1.5 system-ui,sans-serif;padding:16px;box-sizing:border-box}' +
+          'main{max-width:34rem}h1{color:#f5c86b;font-size:1.8rem;margin:0 0 8px}a{color:#79d2c0}li{margin:6px 0}</style></head>' +
+          '<body><main><h1>Page not found</h1><p>There is no page at this address. Try one of these:</p><ul>' +
+          '<li><a href="/home">Home</a></li><li><a href="/resume">Résumé</a></li><li><a href="/metrics">Quality dashboard</a></li>' +
+          '<li><a href="/about">About me</a></li><li><a href="/contact">Contact</a></li></ul></main></body></html>';
         function handler(event) {
           var request = event.request;
           var path = request.uri.length > 1 ? request.uri.replace(/\/$/, '') : request.uri;
-          if (PAGES.indexOf(path) !== -1) {
+          if (path === '/') {
+            request.uri = '/index.html';
+          } else if (PAGES.indexOf(path) !== -1) {
             request.uri = path + '/index.html';
           } else if (request.uri.indexOf('.') === -1) {
-            request.uri = '/index.html';
+            return {
+              statusCode: 404,
+              statusDescription: 'Not Found',
+              headers: {
+                'content-type': { value: 'text/html; charset=utf-8' },
+                'cache-control': { value: 'public, max-age=300' },
+                'x-content-type-options': { value: 'nosniff' },
+                'content-security-policy': { value: "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'" },
+                'strict-transport-security': { value: 'max-age=31536000; includeSubDomains' }
+              },
+              body: { encoding: 'text', data: NOT_FOUND }
+            };
           }
           return request;
         }
