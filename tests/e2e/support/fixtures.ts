@@ -55,34 +55,14 @@ function collectCoverage(page: Page) {
  * in Firefox, goto waits only until the new page is committed, then reads document.readyState from
  * the page itself until it says loaded. Tests still get a fully loaded page, as with waitUntil
  * 'load'. Measured on the whole Firefox suite, 4 workers, 3 repeats, no retries: 6 of 504 timed out
- * waiting for 'load'; none did this way. If even 'commit' hasn't come after 10 s but a new document
- * is there, it goes on from the page's own state (CI lost a 'commit' once).
+ * waiting for 'load'; none did this way. Rarely the driver loses the navigation altogether (even
+ * 'commit'); then every later step waits on it too, so only CI's retry helps.
  */
 function waitForLoadByReadyState(page: Page) {
   const original = page.goto.bind(page);
   page.goto = async (url, options) => {
     if (options?.waitUntil && options.waitUntil !== 'load') return original(url, options);
-    // Marks the current document, so a new one can be told apart if the driver loses even 'commit'.
-    await page.evaluate(() => ((window as unknown as { __beforeGoto?: boolean }).__beforeGoto = true)).catch(() => {});
-    const navigation = original(url, { ...options, waitUntil: 'commit' });
-    let response: Awaited<typeof navigation> = null;
-    try {
-      response = await Promise.race([
-        navigation,
-        new Promise<never>((_, reject) => setTimeout(() => reject(new Error('no commit yet')), 10_000)),
-      ]);
-    } catch (error) {
-      // Seen once in CI: 'commit' never reported though the page had loaded. Carry on only if a new
-      // document is really there; otherwise the navigation failed, so fail as goto would.
-      navigation.catch(() => {});
-      const replaced = await page
-        .evaluate(() => !(window as unknown as { __beforeGoto?: boolean }).__beforeGoto && location.href !== 'about:blank')
-        .catch(() => false);
-      if (!replaced) {
-        if ((error as Error).message === 'no commit yet') response = await navigation;
-        else throw error;
-      }
-    }
+    const response = await original(url, { ...options, waitUntil: 'commit' });
     await page.waitForFunction(() => location.href !== 'about:blank' && document.readyState === 'complete', undefined, {
       timeout: options?.timeout,
     });
