@@ -60,7 +60,8 @@ test.describe('about page: fitness medals', () => {
         await page.mouse.move(x + 60, y, { steps: 6 });
       }
     });
-    await then('the medal turns with the drag', async () => expect(Math.abs(await turn(medalBody(page)))).toBeGreaterThan(20));
+    // Polled: on a slow device the browser can still be drawing the turn when it is first read.
+    await then('the medal turns with the drag', () => expect.poll(async () => Math.abs(await turn(medalBody(page)))).toBeGreaterThan(20));
     await when('they let go', () => (touch ? pointer('pointerup', x + 60, y) : page.mouse.up()));
     await then('it settles facing front', () => expect.poll(() => turn(medalBody(page))).toBe(0));
     await and('the carousel stays on the same medal', () =>

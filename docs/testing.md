@@ -365,7 +365,7 @@ each captioned with its name and then its result.
   mocked APIs, except the dashboard, which shows the real daily report.
 - **Costs the site nothing:** the video (about 1.6 MB), its poster and `showcase.json` are published with
   the report on GitHub Pages, not served by CloudFront, and the page loads none of the video until the
-  visitor presses play (`preload="none"`). The Content-Security-Policy allows media and images from
+  visitor presses play (until then there is no video element, only the poster). The Content-Security-Policy allows media and images from
   `https://shane24sweeney.github.io` for this.
 
 ```bash

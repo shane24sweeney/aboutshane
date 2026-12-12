@@ -231,16 +231,19 @@ test.describe('recording of tests running', () => {
       await page.waitForLoadState('networkidle');
     });
     const section = page.getByRole('region', { name: 'Watch the tests run' });
-    await then('the video is offered with its poster, served from GitHub Pages', async () => {
-      const video = section.locator('video');
-      await expect(video).toHaveAttribute('src', 'https://shane24sweeney.github.io/aboutshane/showcase/showcase.webm');
-      await expect(video).toHaveAttribute('poster', 'https://shane24sweeney.github.io/aboutshane/showcase/poster.jpg');
-      await expect(video).toHaveAttribute('preload', 'none');
+    await then('only its poster is shown, from GitHub Pages, with a play button', async () => {
+      await expect(section.locator('img')).toHaveAttribute('src', 'https://shane24sweeney.github.io/aboutshane/showcase/poster.jpg');
+      await expect(section.getByRole('button', { name: /Play the recording/ })).toBeVisible();
+      await expect(section.locator('video')).toHaveCount(0);
     });
     await and('the tests in it are listed with their results', async () => {
       await expect(section.getByText('5 of 5 passed')).toBeVisible();
       await expect(section.getByRole('listitem')).toHaveCount(5);
     });
     await and('nothing of the video itself was downloaded', () => expect(videoRequests).toEqual([]));
+    await when('they press play', () => section.getByRole('button', { name: /Play the recording/ }).click());
+    await then('the video from GitHub Pages takes the poster’s place', () =>
+      expect(section.locator('video')).toHaveAttribute('src', 'https://shane24sweeney.github.io/aboutshane/showcase/showcase.webm'),
+    );
   });
 });

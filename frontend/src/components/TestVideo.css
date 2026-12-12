@@ -27,6 +27,44 @@
   height: 100%;
 }
 
+.test-video-play {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.test-video-play img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.8;
+}
+
+.test-video-play-label {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: rgba(13, 17, 23, 0.85);
+  color: #fff;
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+
+.test-video-play:hover .test-video-play-label,
+.test-video-play:focus-visible .test-video-play-label {
+  background: var(--site-title-accent);
+  color: #0d1117;
+}
+
 .test-video-empty {
   position: absolute;
   inset: 0;

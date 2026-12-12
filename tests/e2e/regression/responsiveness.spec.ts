@@ -24,11 +24,16 @@ async function watchForLoading(page: Page) {
   });
 }
 
-/** Waits until the idle-time prefetch has fetched every page's content. */
+/**
+ * Waits until the idle-time prefetch has fetched every page's content. It starts when the browser
+ * is next idle (within 4 s); a 3D page on a throttled CPU can take a while to get there.
+ */
 async function prefetched(page: Page) {
   await page.waitForLoadState('networkidle');
   await expect
-    .poll(() => page.evaluate(() => performance.getEntriesByType('resource').filter((e) => e.name.includes('/api/content/')).length))
+    .poll(() => page.evaluate(() => performance.getEntriesByType('resource').filter((e) => e.name.includes('/api/content/')).length), {
+      timeout: 20_000,
+    })
     .toBeGreaterThanOrEqual(7);
   await page.waitForLoadState('networkidle');
 }

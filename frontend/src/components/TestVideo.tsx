@@ -7,11 +7,13 @@ type State = { status: 'loading' } | { status: 'ready'; showcase: Showcase } | {
 
 /**
  * A recording of a few end-to-end tests running, made each morning by the daily workflow and
- * served from GitHub Pages. Nothing is downloaded until the visitor presses play (preload="none"),
- * and the stage keeps its size whether or not the recording loads, so the page never shifts.
+ * served from GitHub Pages. Until the visitor presses play the page shows only the poster: the
+ * video element (and its address) only exists after that, because some browsers fetch a video
+ * even with preload="none". The stage keeps its size either way, so the page never shifts.
  */
 function TestVideo() {
   const [state, setState] = useState<State>({ status: 'loading' });
+  const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -40,12 +42,12 @@ function TestVideo() {
       </p>
       <div className="test-video-layout">
         <div className="test-video-stage">
-          {showcase ? (
+          {showcase && playing ? (
             <video
               controls
+              autoPlay
               muted
               playsInline
-              preload="none"
               width={960}
               height={540}
               poster={`${SHOWCASE_URL}${showcase.poster}`}
@@ -54,6 +56,11 @@ function TestVideo() {
             >
               <a href={`${SHOWCASE_URL}${showcase.video}`}>Download the recording</a>
             </video>
+          ) : showcase ? (
+            <button type="button" className="test-video-play" onClick={() => setPlaying(true)} aria-describedby="metrics-video-tests">
+              <img src={`${SHOWCASE_URL}${showcase.poster}`} alt="" width={960} height={540} />
+              <span className="test-video-play-label">▶ Play the recording</span>
+            </button>
           ) : (
             <p className="test-video-empty">
               {state.status === 'loading' ? 'Loading the latest recording…' : 'The recording appears after the next daily test run.'}
