@@ -20,11 +20,10 @@ import org.springframework.boot.info.BuildProperties;
 class StatusVersionTest {
     private final Clock clock = Clock.fixed(Instant.parse("2026-11-22T12:00:00Z"), ZoneOffset.UTC);
 
-    @SuppressWarnings("unchecked")
     private StatusController controller(BuildProperties build) {
-        ObjectProvider<BuildProperties> builds = mock(ObjectProvider.class);
+        ObjectProvider<BuildProperties> builds = mock();
         when(builds.getIfAvailable()).thenReturn(build);
-        ObjectProvider<Clock> clocks = mock(ObjectProvider.class);
+        ObjectProvider<Clock> clocks = mock();
         when(clocks.getIfAvailable(org.mockito.ArgumentMatchers.any())).thenReturn(clock);
         QualityReport report = mock(QualityReport.class);
         when(report.latest()).thenReturn(Optional.empty());
@@ -36,14 +35,14 @@ class StatusVersionTest {
         Properties properties = new Properties();
         properties.setProperty("version", "1.4.0");
         properties.setProperty("time", "2026-11-22T10:00:00Z");
-        var body = controller(new BuildProperties(properties)).status().getBody();
+        var body = java.util.Objects.requireNonNull(controller(new BuildProperties(properties)).status().getBody());
         assertThat(body.version()).isEqualTo("1.4.0");
         assertThat(body.builtAt()).isEqualTo(Instant.parse("2026-11-22T10:00:00Z"));
     }
 
     @Test
     void saysDevWhenThereIsNoBuild() {
-        var body = controller(null).status().getBody();
+        var body = java.util.Objects.requireNonNull(controller(null).status().getBody());
         assertThat(body.version()).isEqualTo("dev");
         assertThat(body.builtAt()).isNull();
     }

@@ -90,9 +90,18 @@ export default defineConfig({
     ).map(([name, device, channel]) =>
       regression(name, device, {
         ...(channel ? { channel } : {}),
-        // Headless Firefox on the Linux CI runners has no WebGL: there the 3D tests check the
-        // "can't draw 3D" fallback instead (support/webgl.ts). On a desktop it draws them for real.
-        ...(name === 'firefox' && process.env.NO_WEBGL ? { launchOptions: { firefoxUserPrefs: { 'webgl.disabled': true } } } : {}),
+        // Headless Firefox on the Linux CI runners turns WebGL off (no GPU there), which used to
+        // skip its 3D tests. These prefs let it draw with its software renderer, so the 3D tests
+        // run in Firefox too. NO_WEBGL=1 turns WebGL off instead, to check the "can't draw 3D" fallback.
+        ...(name === 'firefox'
+          ? {
+              launchOptions: {
+                firefoxUserPrefs: process.env.NO_WEBGL
+                  ? { 'webgl.disabled': true }
+                  : { 'webgl.force-enabled': true, 'webgl.disable-fail-if-major-performance-caveat': true },
+              },
+            }
+          : {}),
       }),
     ),
     // Picked up by the "tablet-*" and "phone-*" patterns in `npm run test:browsers`. iOS devices run
