@@ -91,6 +91,7 @@
     "skipped": 5
    },
    "total": 665,
+   "distinct": 112,
    "duration": 168536.075,
    "devices": 6
   },
@@ -102,6 +103,7 @@
     "skipped": 0
    },
    "total": 81,
+   "distinct": 30,
    "duration": 22245.744,
    "devices": 3
   },

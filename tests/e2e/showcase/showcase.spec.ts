@@ -1,57 +1,9 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { type BrowserContext, expect, type Page, test } from '@playwright/test';
-import { mockSiteApis } from '../support/fixtures';
+import { expect, test } from '@playwright/test';
 import { groupLink } from '../support/navigate';
+import { recordReel } from './recorder';
 
-// A short recording of a few end-to-end checks, for the Metrics page. The daily workflow runs it
-// (`npm run test:showcase`) against the local build with the same mocked APIs as the regression
-// suite, and publishes the video, a poster frame and showcase.json to GitHub Pages, so the site
-// itself never serves it. Every check here is also covered by the regression suite; these run
-// slowed down in one browser window, each captioned with its name and then its result.
+// The desktop reel: end-to-end checks in Chrome. Also the Metrics page's "Watch the tests run".
 
-const OUT = 'showcase-output';
-const SIZE = { width: 960, height: 540 };
-
-test.describe.configure({ mode: 'serial' });
-
-let context: BrowserContext;
-let page: Page;
-let caption = { text: '', tone: 'running' as 'running' | 'passed' | 'failed' };
-const results: { title: string; status: string; durationMs: number }[] = [];
-
-/** Draws the caption in the corner of the page; drawn again after every page load. */
-async function showCaption(text: string, tone: typeof caption.tone) {
-  caption = { text, tone };
-  await page
-    .evaluate(({ text, tone }) => {
-      let el = document.getElementById('showcase-caption');
-      if (!el) {
-        el = document.createElement('div');
-        el.id = 'showcase-caption';
-        el.setAttribute('aria-hidden', 'true');
-        el.style.cssText =
-          'position:fixed;left:16px;bottom:16px;z-index:99999;max-width:70%;padding:10px 14px;border-radius:10px;font:600 17px/1.35 system-ui,sans-serif;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.45);pointer-events:none';
-        document.body.appendChild(el);
-      }
-      el.textContent = text;
-      el.style.background = tone === 'passed' ? '#1f7a3a' : tone === 'failed' ? '#a4282b' : '#1f2a37';
-    }, caption)
-    .catch(() => {});
-}
-
-test.beforeAll(async ({ browser }, testInfo) => {
-  const { baseURL } = testInfo.project.use;
-  context = await browser.newContext({ baseURL, viewport: { width: 1280, height: 720 }, recordVideo: { dir: testInfo.outputPath('video'), size: SIZE } });
-  page = await context.newPage();
-  await mockSiteApis(page);
-  // The dashboard shows the real daily report (public, on GitHub Pages), not the regression suite's
-  // sample, so the recording never shows made-up results.
-  await page.unroute('https://shane24sweeney.github.io/aboutshane/metrics.json');
-  await page.unroute('https://shane24sweeney.github.io/aboutshane/showcase/**');
-  page.on('load', () => void showCaption(caption.text, caption.tone));
-});
-
-/** The checks in the order they run, for the "Test 2 of 5" captions. */
 const TITLES = [
   'the navigation opens every section',
   'site search opens a page from the keyboard',
@@ -60,38 +12,19 @@ const TITLES = [
   'the quality dashboard draws every test in 3D and finds a polluting test',
 ];
 
-// Playwright requires an object pattern here, even when no fixture is used.
-// eslint-disable-next-line no-empty-pattern
-test.beforeEach(async ({}, testInfo) => {
-  await showCaption(`Test ${TITLES.indexOf(testInfo.title) + 1} of ${TITLES.length} · ${testInfo.title}`, 'running');
+const reel = recordReel({
+  slug: 'showcase',
+  title: 'End to end, on a desktop',
+  about: 'A visitor’s main journeys in Chrome: the menu, keyboard search, the contact form, the carousel and the dashboard.',
+  titles: TITLES,
+  realReport: true,
 });
 
-// Playwright requires an object pattern here, even when no fixture is used.
-// eslint-disable-next-line no-empty-pattern
-test.afterEach(async ({}, testInfo) => {
-  const passed = testInfo.status === testInfo.expectedStatus;
-  results.push({ title: testInfo.title, status: passed ? 'passed' : 'failed', durationMs: testInfo.duration });
-  await showCaption(`${passed ? '✓ Passed' : '✕ Failed'} · ${testInfo.title}`, passed ? 'passed' : 'failed');
-  await page.waitForTimeout(1200);
-});
-
-test.afterAll(async () => {
-  mkdirSync(OUT, { recursive: true });
-  const video = page.video();
-  await context.close();
-  await video?.saveAs(`${OUT}/showcase.webm`);
-  writeFileSync(
-    `${OUT}/showcase.json`,
-    `${JSON.stringify({ recordedAt: new Date().toISOString(), video: 'showcase.webm', poster: 'poster.jpg', tests: results }, null, 2)}\n`,
-  );
-});
-
-test('the navigation opens every section', async () => {
+test(TITLES[0]!, async () => {
+  const page = reel.page();
   await page.goto('/home');
   await expect(page.getByRole('heading', { level: 1, name: 'Shane James Sweeney' })).toBeVisible();
-  // The poster frame: the home page with the first caption.
-  mkdirSync(OUT, { recursive: true });
-  await page.screenshot({ path: `${OUT}/poster.jpg`, type: 'jpeg', quality: 70, scale: 'css' });
+  await reel.poster();
   for (const [group, heading] of [
     ['Experience', 'Professional Experience'],
     ['Projects', 'Quality dashboard'],
@@ -103,7 +36,8 @@ test('the navigation opens every section', async () => {
   }
 });
 
-test('site search opens a page from the keyboard', async () => {
+test(TITLES[1]!, async () => {
+  const page = reel.page();
   await page.goto('/home');
   await page.locator('body').press('/');
   const box = page.getByRole('combobox', { name: 'Search the site' });
@@ -117,7 +51,8 @@ test('site search opens a page from the keyboard', async () => {
   await expect(page).toHaveURL('/running');
 });
 
-test('the contact form says which fields are blank and sends nothing', async () => {
+test(TITLES[2]!, async () => {
+  const page = reel.page();
   let sent = 0;
   await page.route('**/api/contact', (route) => {
     sent += 1;
@@ -133,7 +68,8 @@ test('the contact form says which fields are blank and sends nothing', async () 
   expect(sent).toBe(0);
 });
 
-test('the testimonials carousel moves to the next testimonial', async () => {
+test(TITLES[3]!, async () => {
+  const page = reel.page();
   await page.goto('/testimonials');
   const position = page.locator('.site-carousel-position');
   await expect(position).toHaveText(/^1 of /);
@@ -142,7 +78,8 @@ test('the testimonials carousel moves to the next testimonial', async () => {
   await expect(position).toHaveText(/^2 of /);
 });
 
-test('the quality dashboard draws every test in 3D and finds a polluting test', async () => {
+test(TITLES[4]!, async () => {
+  const page = reel.page();
   await page.goto('/metrics');
   await expect(page.getByTestId('test-grid-3d').locator('canvas')).toBeVisible();
   await page.waitForTimeout(1500);

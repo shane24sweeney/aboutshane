@@ -13,11 +13,13 @@ export { expect } from '@playwright/test';
  * OpenStreetMap tiles for the race map get a blank image, so tests don't depend on (or load) OSM.
  * The Metrics page's metrics.json (from GitHub Pages) is served from ./metrics.sample.json.
  * Search, status and the résumé PDF are served by ./search.ts; visitor numbers by ./visitors.sample.json.
- * The Metrics page's daily recording of tests running is described by ./showcase.sample.json.
+ * The daily recordings of tests running are described by ./showcase.sample.json (Metrics) and
+ * ./reels.sample.json (How we test).
  */
 const METRICS = readFileSync(new URL('./metrics.sample.json', import.meta.url), 'utf8');
 const VISITORS = readFileSync(new URL('./visitors.sample.json', import.meta.url), 'utf8');
 const SHOWCASE = readFileSync(new URL('./showcase.sample.json', import.meta.url), 'utf8');
+const REELS = readFileSync(new URL('./reels.sample.json', import.meta.url), 'utf8');
 const BLANK_TILE = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
   'base64',
@@ -100,11 +102,12 @@ export async function mockSiteApis(page: Page) {
     }),
   );
   await page.route('https://tile.openstreetmap.org/**', (route) => route.fulfill({ contentType: 'image/png', body: BLANK_TILE }));
-  // The Metrics page's recording of tests running: ./showcase.sample.json, a blank poster, and no video.
+  // The recordings of tests running: the sample manifests, a blank poster for any .jpg, and no video.
   await page.route('https://shane24sweeney.github.io/aboutshane/showcase/**', (route) => {
     const file = new URL(route.request().url()).pathname.split('/').pop();
     if (file === 'showcase.json') return route.fulfill({ contentType: 'application/json', body: SHOWCASE });
-    if (file === 'poster.jpg') return route.fulfill({ contentType: 'image/png', body: BLANK_TILE });
+    if (file === 'reels.json') return route.fulfill({ contentType: 'application/json', body: REELS });
+    if (file?.endsWith('.jpg')) return route.fulfill({ contentType: 'image/png', body: BLANK_TILE });
     return route.fulfill({ status: 404, body: '' });
   });
 }

@@ -1,0 +1,209 @@
+{
+  "reels": [
+    {
+      "slug": "showcase",
+      "title": "End to end, on a desktop",
+      "about": "A visitor’s main journeys in Chrome: the menu, keyboard search, the contact form, the carousel and the dashboard.",
+      "recordedAt": "2026-12-12T09:15:00Z",
+      "video": "showcase.webm",
+      "poster": "showcase.jpg",
+      "tests": [
+        {
+          "title": "the navigation opens every section",
+          "status": "passed",
+          "durationMs": 2600
+        },
+        {
+          "title": "site search opens a page from the keyboard",
+          "status": "passed",
+          "durationMs": 2200
+        },
+        {
+          "title": "the contact form says which fields are blank and sends nothing",
+          "status": "passed",
+          "durationMs": 2300
+        },
+        {
+          "title": "the testimonials carousel moves to the next testimonial",
+          "status": "passed",
+          "durationMs": 1000
+        },
+        {
+          "title": "the quality dashboard draws every test in 3D and finds a polluting test",
+          "status": "passed",
+          "durationMs": 5000
+        }
+      ]
+    },
+    {
+      "slug": "iphone",
+      "title": "On an iPhone",
+      "about": "The same site in Safari’s engine on an iPhone-sized touch screen: the bottom tab bar, taps and the phone keyboard.",
+      "recordedAt": "2026-12-12T09:15:00Z",
+      "video": "iphone.webm",
+      "poster": "iphone.jpg",
+      "tests": [
+        {
+          "title": "the bottom bar opens every section with a tap",
+          "status": "passed",
+          "durationMs": 2300
+        },
+        {
+          "title": "a résumé role opens with a tap and fits the screen",
+          "status": "passed",
+          "durationMs": 1200
+        },
+        {
+          "title": "the contact form brings up the e-mail keyboard and autofill",
+          "status": "passed",
+          "durationMs": 2200
+        }
+      ]
+    },
+    {
+      "slug": "android",
+      "title": "On an Android phone",
+      "about": "Chrome on a Pixel-sized touch screen: nothing scrolls sideways, long tables still read well, and search fits the screen.",
+      "recordedAt": "2026-12-12T09:15:00Z",
+      "video": "android.webm",
+      "poster": "android.jpg",
+      "tests": [
+        {
+          "title": "no page is wider than the screen",
+          "status": "passed",
+          "durationMs": 4400
+        },
+        {
+          "title": "the race history scrolls and lists every race",
+          "status": "passed",
+          "durationMs": 700
+        },
+        {
+          "title": "site search fits the screen without covering the tabs",
+          "status": "passed",
+          "durationMs": 1700
+        }
+      ]
+    },
+    {
+      "slug": "firefox",
+      "title": "In Firefox",
+      "about": "Firefox draws pages with its own engine, so the same checks run there too, including the 3D charts.",
+      "recordedAt": "2026-12-12T09:15:00Z",
+      "video": "firefox.webm",
+      "poster": "firefox.jpg",
+      "tests": [
+        {
+          "title": "every section opens in Firefox",
+          "status": "passed",
+          "durationMs": 1800
+        },
+        {
+          "title": "the quality dashboard draws its 3D chart in Firefox",
+          "status": "passed",
+          "durationMs": 2000
+        },
+        {
+          "title": "the site analytics globe draws in Firefox",
+          "status": "passed",
+          "durationMs": 1900
+        }
+      ]
+    },
+    {
+      "slug": "accessibility",
+      "title": "Accessibility",
+      "about": "Using the site with only a keyboard, with focus always visible, then axe checking each page against WCAG 2.1 A and AA.",
+      "recordedAt": "2026-12-12T09:15:00Z",
+      "video": "accessibility.webm",
+      "poster": "accessibility.jpg",
+      "tests": [
+        {
+          "title": "the keyboard alone reaches the menu and opens a section",
+          "status": "passed",
+          "durationMs": 2700
+        },
+        {
+          "title": "axe finds no serious problems on the home page",
+          "status": "passed",
+          "durationMs": 1100
+        },
+        {
+          "title": "axe finds no serious problems on the contact form",
+          "status": "passed",
+          "durationMs": 1000
+        }
+      ]
+    },
+    {
+      "slug": "security",
+      "title": "Security and bad input",
+      "about": "What an attacker or a careless visitor might send: script in data, script injected into the page, and oversized input.",
+      "recordedAt": "2026-12-12T09:15:00Z",
+      "video": "security.webm",
+      "poster": "security.jpg",
+      "tests": [
+        {
+          "title": "script hidden in visitor data is shown as text and never runs",
+          "status": "passed",
+          "durationMs": 3200
+        },
+        {
+          "title": "script injected into the page is blocked by the security policy",
+          "status": "passed",
+          "durationMs": 1000
+        },
+        {
+          "title": "the contact form refuses a message that is too long",
+          "status": "passed",
+          "durationMs": 700
+        }
+      ]
+    },
+    {
+      "slug": "time",
+      "title": "Bending time",
+      "about": "The same pages with time changed: a CPU four times slower, a time zone ten hours behind UTC, and a clock that is frozen, then fast-forwarded.",
+      "recordedAt": "2026-12-12T09:15:00Z",
+      "video": "time.webm",
+      "poster": "time.jpg",
+      "tests": [
+        {
+          "title": "every page still loads at a phone’s CPU speed (4× slower)",
+          "status": "passed",
+          "durationMs": 1700
+        },
+        {
+          "title": "race dates stay on the right day in Honolulu (UTC−10)",
+          "status": "passed",
+          "durationMs": 700
+        },
+        {
+          "title": "the carousel moves on after 4.5 seconds on a fast-forwarded clock",
+          "status": "passed",
+          "durationMs": 400
+        }
+      ]
+    },
+    {
+      "slug": "heavy-pill",
+      "title": "Finding a polluting test",
+      "about": "The Heavy Pill method on the dashboard, run by run: each run tries half the suspects before the victim, until one test is left.",
+      "recordedAt": "2026-12-12T09:15:00Z",
+      "video": "heavy-pill.webm",
+      "poster": "heavy-pill.jpg",
+      "tests": [
+        {
+          "title": "the search starts with all 32 earlier tests under suspicion",
+          "status": "passed",
+          "durationMs": 2900
+        },
+        {
+          "title": "each run halves the suspects, until the polluter is found in 8 runs",
+          "status": "passed",
+          "durationMs": 14300
+        }
+      ]
+    }
+  ]
+}

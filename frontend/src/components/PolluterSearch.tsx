@@ -54,7 +54,7 @@ function PolluterSearch() {
   const { title, detail } = stepText(step);
 
   return (
-    <section className="metrics-card" aria-labelledby="metrics-polluter">
+    <section className="metrics-card" id="heavy-pill" aria-labelledby="metrics-polluter">
       <h2 id="metrics-polluter">Finding a polluting test: the Heavy Pill method</h2>
       <p className="metrics-muted">
         The puzzle: one of 20 bottles holds heavier pills, and you may use the scale once. Weigh a mix from many bottles at

@@ -22,7 +22,7 @@
     "test:regression:desktop": "playwright test --project=desktop",
     "test:browsers": "playwright test --project=firefox --project=safari --project=edge --project=chrome --project=\"tablet-*\" --project=\"phone-*\"",
     "test:regression:all": "playwright test --project=desktop --project=\"mobile*\" --project=firefox --project=safari --project=edge --project=chrome --project=\"tablet-*\" --project=\"phone-*\"",
-    "test:showcase": "playwright test --project=showcase --workers=1 --retries=0",
+    "test:showcase": "playwright test --project=showcase --project=showcase-webkit --project=showcase-firefox --workers=1 --retries=0",
     "test:smoke": "SKIP_WEBSERVER=1 playwright test --project=production --project=production-mobile --project=production-mobile-safari",
     "test:mobile": "playwright test --project=\"mobile*\"",
     "test:mobile:android": "playwright test --project=mobile --project=mobile-small",

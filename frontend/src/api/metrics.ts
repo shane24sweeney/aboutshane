@@ -28,6 +28,8 @@ export interface DevSuite {
 export interface PlaywrightSuite {
   totals: Counts;
   total: number;
+  /** Each test once, however many devices ran it. Missing in reports from before December 2026. */
+  distinct?: number;
   duration: number;
   devices: number;
 }
