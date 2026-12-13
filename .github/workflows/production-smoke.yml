@@ -326,6 +326,12 @@ jobs:
         with:
           name: showcase
           path: site/showcase
+      # Recordings of the API coverage and load reports just built, added to the same reels.
+      - run: npm run test:showcase:report
+        continue-on-error: true
+        env:
+          SHOWCASE_OUT: site/showcase
+          REPORT_SITE: site
       # Visitors tab: the API's response times from CloudWatch, then Google Analytics. Both skip
       # quietly until set up (REPORT_ROLE_ARN and API_ID variables, GA_SERVICE_ACCOUNT secret).
       - uses: aws-actions/configure-aws-credentials@v6

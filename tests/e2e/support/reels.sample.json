@@ -204,6 +204,106 @@
           "durationMs": 14300
         }
       ]
+    },
+    {
+      "slug": "unit",
+      "title": "Unit tests (Vitest)",
+      "about": "The base of the pyramid: the site’s components, hooks and functions tested on their own, in milliseconds, in Vitest’s own dashboard.",
+      "recordedAt": "2026-12-12T09:15:00Z",
+      "video": "unit.webm",
+      "poster": "unit.jpg",
+      "tests": [
+        {
+          "title": "every unit test file is listed, with its result",
+          "status": "passed",
+          "durationMs": 4000
+        },
+        {
+          "title": "all the unit tests run again, and every one passes",
+          "status": "passed",
+          "durationMs": 2700
+        },
+        {
+          "title": "the polluter finder’s tests, found and opened",
+          "status": "passed",
+          "durationMs": 2200
+        }
+      ]
+    },
+    {
+      "slug": "api",
+      "title": "API tests (JUnit)",
+      "about": "The API’s classes and endpoints, tested on every change. Their results in today’s report, then the coverage report: each line of the API’s code, green where a test ran it.",
+      "recordedAt": "2026-12-12T09:15:00Z",
+      "video": "api.webm",
+      "poster": "api.jpg",
+      "tests": [
+        {
+          "title": "every API test passed in today’s run",
+          "status": "passed",
+          "durationMs": 1700
+        },
+        {
+          "title": "the API’s code coverage, package by package",
+          "status": "passed",
+          "durationMs": 2500
+        },
+        {
+          "title": "the search code, line by line: green lines ran in a test",
+          "status": "passed",
+          "durationMs": 2600
+        }
+      ]
+    },
+    {
+      "slug": "live-site",
+      "title": "The live site",
+      "about": "Read-only checks against the real site and its API, run after every deploy and each morning: what a visitor gets today.",
+      "recordedAt": "2026-12-12T09:15:00Z",
+      "video": "live-site.webm",
+      "poster": "live-site.jpg",
+      "tests": [
+        {
+          "title": "the live home page opens over HTTPS, with its security headers",
+          "status": "passed",
+          "durationMs": 900
+        },
+        {
+          "title": "the live API is up, and the status badge says so",
+          "status": "passed",
+          "durationMs": 1500
+        },
+        {
+          "title": "search on the live site finds the résumé and opens it",
+          "status": "passed",
+          "durationMs": 3100
+        }
+      ]
+    },
+    {
+      "slug": "load",
+      "title": "Load test (JMeter)",
+      "about": "A crowd of simulated visitors on the live site, each pressing every button. JMeter’s own dashboard from this morning’s run: how many requests, how fast, and whether any failed.",
+      "recordedAt": "2026-12-12T09:15:00Z",
+      "video": "load.webm",
+      "poster": "load.jpg",
+      "tests": [
+        {
+          "title": "today’s load test, in the daily report",
+          "status": "passed",
+          "durationMs": 1900
+        },
+        {
+          "title": "every user action, timed under load",
+          "status": "passed",
+          "durationMs": 3100
+        },
+        {
+          "title": "response times over the run",
+          "status": "passed",
+          "durationMs": 1900
+        }
+      ]
     }
   ]
 }

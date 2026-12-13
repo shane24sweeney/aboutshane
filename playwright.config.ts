@@ -134,7 +134,7 @@ export default defineConfig({
     {
       name: 'showcase',
       testDir: './tests/e2e/showcase',
-      testIgnore: /\.(webkit|firefox)\.spec\.ts$/,
+      testIgnore: /\.(webkit|firefox|report)\.spec\.ts$/,
       use: { ...devices['Desktop Chrome'], baseURL: localURL, launchOptions: { slowMo: 300 } },
     },
     {
@@ -155,6 +155,14 @@ export default defineConfig({
         ...(process.env.HEADED_FIREFOX ? { headless: false } : {}),
         launchOptions: { slowMo: 300, firefoxUserPrefs: { 'webgl.force-enabled': true, 'webgl.disable-fail-if-major-performance-caveat': true } },
       },
+    },
+    // The reels that film the daily report's own pages (JaCoCo, JMeter): recorded by the report job once
+    // it has built the report, served from REPORT_SITE (`npm run test:showcase:report`).
+    {
+      name: 'showcase-report',
+      testDir: './tests/e2e/showcase',
+      testMatch: /\.report\.spec\.ts$/,
+      use: { ...devices['Desktop Chrome'], launchOptions: { slowMo: 300 } },
     },
     // Smoke: read-only checks against the live site and API.
     {

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Metrics } from '../../frontend/src/api/metrics';
@@ -185,6 +185,31 @@ describe('How we test page', () => {
     const links = screen.getAllByRole('link', { name: 'Watch it' });
     expect(links.length).toBeGreaterThan(0);
     for (const link of links) expect(container.querySelector(link.getAttribute('href')!)).not.toBeNull();
+  });
+
+  it('links every layer of the pyramid to its recordings, and only to those that are there', async () => {
+    const pyramidLinks = () =>
+      within(screen.getByRole('list', { name: /from the top of the pyramid/ }))
+        .queryAllByRole('link')
+        .map((link) => `${link.textContent} ${link.getAttribute('href')}`);
+    serve();
+    const first = render(<HowWeTest />, { wrapper: MemoryRouter });
+    await waitFor(() =>
+      expect(pyramidLinks()).toEqual([
+        'Watch it #reel-load',
+        'Watch it #reel-live-site',
+        'Watch it #reel-showcase',
+        'Watch the unit tests #reel-unit',
+        'Watch the API tests #reel-api',
+      ]),
+    );
+    first.unmount();
+
+    serve({ reels: reelsSample.reels.filter((reel) => reel.slug !== 'api' && reel.slug !== 'load') });
+    render(<HowWeTest />, { wrapper: MemoryRouter });
+    await waitFor(() =>
+      expect(pyramidLinks()).toEqual(['Watch it #reel-live-site', 'Watch it #reel-showcase', 'Watch the unit tests #reel-unit']),
+    );
   });
 
   it('has no links to recordings that are not there', { tags: ['negative'] }, async () => {

@@ -1,4 +1,6 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { extname, join, normalize } from 'node:path';
 import { type BrowserContext, type BrowserContextOptions, type Page, test } from '@playwright/test';
 import { mockSiteApis } from '../support/fixtures';
 
@@ -9,10 +11,25 @@ import { mockSiteApis } from '../support/fixtures';
 // reel is also covered by the regression suite; here they run slowed down in one window, each
 // captioned with its name and then its result. A failing check shows as failed: nothing is hidden.
 
-export const OUT = 'showcase-output';
+// Where the videos, posters and reels.json go. The daily report job records its reels (*.report.spec.ts)
+// straight into the published folder, next to the reels the showcase job made: SHOWCASE_OUT=site/showcase.
+export const OUT = process.env.SHOWCASE_OUT ?? 'showcase-output';
 
-/** The reels in the order the How we test page shows them. */
-export const REEL_ORDER = ['showcase', 'iphone', 'android', 'firefox', 'accessibility', 'security', 'time', 'heavy-pill'] as const;
+/** The reels in the order the How we test page shows them: the first eight, then one per pyramid layer. */
+export const REEL_ORDER = [
+  'showcase',
+  'iphone',
+  'android',
+  'firefox',
+  'accessibility',
+  'security',
+  'time',
+  'heavy-pill',
+  'unit',
+  'api',
+  'live-site',
+  'load',
+] as const;
 export type ReelSlug = (typeof REEL_ORDER)[number];
 
 export interface ReelResult {
@@ -33,6 +50,8 @@ interface ReelOptions {
   context?: BrowserContextOptions;
   /** Serve the real daily report instead of the regression suite's sample (only the dashboard is shown). */
   realReport?: boolean;
+  /** The regression suite's stand-ins for the site's APIs; false for the live site, which uses its own. */
+  mocks?: boolean;
 }
 
 type Tone = 'running' | 'passed' | 'failed';
@@ -77,7 +96,7 @@ export function recordReel(options: ReelOptions) {
     const size = viewport.width > 960 ? { width: 960, height: Math.round((960 / viewport.width) * viewport.height) } : viewport;
     context = await browser.newContext({ baseURL, viewport, ...options.context, recordVideo: { dir: testInfo.outputPath('video'), size } });
     page = await context.newPage();
-    await mockSiteApis(page);
+    if (options.mocks !== false) await mockSiteApis(page);
     if (options.realReport) {
       // The dashboard shows the real daily report (public, on GitHub Pages), not the regression
       // suite's sample, so the recording never shows made-up results.
@@ -133,4 +152,36 @@ export function recordReel(options: ReelOptions) {
       await page.screenshot({ path: `${OUT}/${slug}.jpg`, type: 'jpeg', quality: 70, scale: 'css' });
     },
   };
+}
+
+const TYPES: Record<string, string> = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css',
+  '.js': 'text/javascript',
+  '.json': 'application/json',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.gif': 'image/gif',
+  '.jpg': 'image/jpeg',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+};
+
+/**
+ * Serves the files in `dir` on localhost, for the reels that film the daily report's own pages (the
+ * JMeter dashboard, the JaCoCo coverage report). Folders serve their index.html. Resolves once listening.
+ */
+export async function serveDirectory(dir: string, port: number): Promise<{ close: () => Promise<void> }> {
+  const server = createServer((request, response) => {
+    const path = normalize(decodeURIComponent(new URL(request.url ?? '/', 'http://localhost').pathname)).replace(/^(\.\.[/\\])+/, '');
+    let file = join(dir, path);
+    if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
+    if (!existsSync(file)) {
+      response.writeHead(404).end('Not found');
+      return;
+    }
+    response.writeHead(200, { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream' }).end(readFileSync(file));
+  });
+  await new Promise<void>((resolve) => server.listen(port, resolve));
+  return { close: () => new Promise((resolve) => server.close(() => resolve())) };
 }

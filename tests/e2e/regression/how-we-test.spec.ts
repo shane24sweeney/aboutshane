@@ -82,9 +82,11 @@ test('draws today’s test pyramid and the TMMi self-assessment', async ({ page 
   test('each frame’s “Watch it” link jumps to its recording, also when opened directly', async ({ page }) => {
     await given('the visitor opens How we test', () => page.goto('/how-we-test'));
     const iphone = page.getByRole('heading', { level: 3, name: 'On an iPhone' });
-    await then('every “Watch it” link points at a recording on the page', async () => {
+    await then('every “Watch …” link, in the frames and the pyramid, points at a recording on the page', async () => {
       await expect(iphone).toBeAttached();
-      for (const href of await page.getByRole('link', { name: 'Watch it' }).evaluateAll((links) => links.map((a) => a.getAttribute('href')!))) {
+      const watch = page.getByRole('link', { name: /^Watch / });
+      await expect(page.getByRole('list', { name: /from the top of the pyramid/ }).getByRole('link', { name: /^Watch / })).toHaveCount(5);
+      for (const href of await watch.evaluateAll((links) => links.map((a) => a.getAttribute('href')!))) {
         await expect(page.locator(href)).toHaveCount(1);
       }
     });
@@ -94,12 +96,12 @@ test('draws today’s test pyramid and the TMMi self-assessment', async ({ page 
     await then('the page scrolls to it once the recordings load', () => expect(iphone).toBeInViewport());
   });
 
-  test('has no “Watch it” links before any recording is published', { tag: '@negative' }, async ({ page }) => {
+  test('has no “Watch …” links before any recording is published', { tag: '@negative' }, async ({ page }) => {
     await given('there are no recordings yet', () => page.route('**/showcase/reels.json', (route) => route.fulfill({ status: 404 })));
     await when('the visitor opens How we test', () => page.goto('/how-we-test'));
     await then('it says the recordings are coming, and links to none', async () => {
       await expect(page.getByTestId('reels-empty')).toHaveText('The recordings appear after the next daily test run.');
-      await expect(page.getByRole('link', { name: 'Watch it' })).toHaveCount(0);
+      await expect(page.getByRole('link', { name: /^Watch / })).toHaveCount(0);
     });
   });
 
