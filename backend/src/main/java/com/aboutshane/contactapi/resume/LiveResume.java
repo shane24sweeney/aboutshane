@@ -19,7 +19,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import org.springframework.stereotype.Component;
 
 /**
- * The résumé with the Side Projects numbers (test counts, checks, pass rate, coverage, response
+ * The résumé with the Side Projects numbers (test counts, devices, daily runs, checks, pass rate, coverage, response
  * time) taken from the latest daily quality report, the same metrics.json the Quality dashboard
  * shows. Only those numbers change: the rest of the text is content/resume.json as written, and
  * any number the report doesn't have keeps the value written there.
@@ -36,11 +36,13 @@ public class LiveResume {
                     m -> count(m, "/development/api/total").map(n -> n + " JUnit/MockMvc backend tests")),
             rule("\\d[\\d,]* Vitest unit tests",
                     m -> count(m, "/development/ui/total").map(n -> n + " Vitest unit tests")),
+            rule("\\d[\\d,]* Playwright end-to-end tests",
+                    m -> count(m, "/qa/regression/distinct").map(n -> n + " Playwright end-to-end tests")),
             rule("on \\d+ browser and device configurations",
                     m -> count(m, "/qa/regression/devices").map(n -> "on " + n + " browser and device configurations")),
-            rule("\\d[\\d,]*\\+ runs per pull request",
+            rule("\\d[\\d,]*\\+ runs every day",
                     m -> whole(m, "/qa/regression/total").stream().filter(n -> n >= 100).boxed().findFirst()
-                            .map(n -> grouped(n / 100 * 100) + "+ runs per pull request")),
+                            .map(n -> grouped(n / 100 * 100) + "+ runs every day")),
             rule("plus \\d[\\d,]* live production checks",
                     m -> count(m, "/qa/smoke/total").map(n -> "plus " + n + " live production checks")),
             rule("the latest daily run made \\d[\\d,]* checks with [\\d.]+% passing", LiveResume::checks),

@@ -62,14 +62,15 @@ public class LiveResumeTest {
         assertThat(text).contains(
                 "176 JUnit/MockMvc backend tests",
                 "124 Vitest unit tests",
+                "187 Playwright end-to-end tests",
                 "on 14 browser and device configurations",
-                "2,400+ runs per pull request",
+                "2,400+ runs every day",
                 "plus 130 live production checks",
                 "the latest daily run made 3,151 checks with 99.9% passing",
                 "98% of the code is covered",
                 "typical response under load is 93 ms");
         // and everything else is as written
-        assertThat(text).contains("179 Playwright end-to-end tests", "selenium-automation.com");
+        assertThat(text).contains("selenium-automation.com", "Test history");
     }
 
     @Test
@@ -112,7 +113,7 @@ public class LiveResumeTest {
     @Tag("negative")
     @Test
     void ignoresNumbersThatMakeNoSense() {
-        String text = "176 JUnit/MockMvc backend tests and 2,400+ runs per pull request and 99% of the code is covered";
+        String text = "176 JUnit/MockMvc backend tests and 2,400+ runs every day and 99% of the code is covered";
         assertThat(LiveResume.withMetrics(text, edited("/development/api", "total", JSON.valueToTree(-3)))).contains("176 JUnit");
         assertThat(LiveResume.withMetrics(text, edited("/development/api", "total", JSON.valueToTree("lots")))).contains("176 JUnit");
         assertThat(LiveResume.withMetrics(text, edited("/qa/regression", "total", JSON.valueToTree(40)))).contains("2,400+ runs");

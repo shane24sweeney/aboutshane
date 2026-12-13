@@ -18,7 +18,7 @@
     }
   },
   "qa": {
-    "regression": { "totals": { "passed": 2313, "failed": 0, "flaky": 3, "skipped": 147 }, "total": 2463, "devices": 14 },
+    "regression": { "totals": { "passed": 2313, "failed": 0, "flaky": 3, "skipped": 147 }, "total": 2463, "distinct": 187, "devices": 14 },
     "smoke": { "totals": { "passed": 129, "failed": 1, "flaky": 0, "skipped": 0 }, "total": 130, "devices": 3 },
     "load": { "samples": 405, "failed": 0, "median": 93, "p95": 253 }
   }
