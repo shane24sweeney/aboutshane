@@ -386,6 +386,24 @@ each captioned with its name and then its result.
 npm run build && npm run test:showcase   # writes showcase-output/
 ```
 
+**One recording per layer of the test pyramid.** How we test links each layer to its own recording,
+and only to recordings that exist:
+
+| Layer | Recording | What it shows |
+| --- | --- | --- |
+| Unit and API | `unit.spec.ts` | Vitest's own UI (`@vitest/ui`) running every unit test, then the polluter finder's tests |
+| Unit and API | `api.report.spec.ts` | the day's JaCoCo coverage report for the API, down to one covered method |
+| End to end | `showcase.spec.ts` | the desktop journeys above |
+| Live site | `live-site.spec.ts` | the real site over HTTPS: security headers, the status badge, search |
+| Load | `load.report.spec.ts` | the day's JMeter dashboard: totals per user action and response times over the run |
+
+The `*.report.spec.ts` recordings (the `showcase-report` project) need the built report, so the
+daily "Build report" job runs them after it builds `site/`, adding to the same reels:
+
+```bash
+REPORT_SITE=path/to/site npm run test:showcase:report   # serves the site on port 8765
+```
+
 ## 12. Problems and console errors
 
 **No warnings, anywhere.** CI fails on any ESLint warning (`--max-warnings=0`), any TypeScript

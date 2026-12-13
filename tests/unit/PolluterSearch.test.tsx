@@ -37,9 +37,11 @@ describe('the Heavy Pill explainer', () => {
     expect(step()).toHaveTextContent('Found it: test 23, in 8 runs32 tests take log₂ 32 = 5 halvings.');
     expect(step()).toHaveTextContent('Checking one test at a time could take up to 32 runs.');
 
-    await act(() => vi.advanceTimersByTimeAsync(4499));
+    // The answer holds for 4.5 s. The clock also moves with real time (shouldAdvanceTime), which on a
+    // slow runner adds a few milliseconds, so the checks stay clear of the exact boundary.
+    await act(() => vi.advanceTimersByTimeAsync(4000));
     expect(step()).toHaveTextContent('Found it');
-    await act(() => vi.advanceTimersByTimeAsync(1));
+    await act(() => vi.advanceTimersByTimeAsync(500));
     expect(step()).toHaveTextContent('Run 1 of 8');
   });
 

@@ -131,6 +131,8 @@ export interface PyramidLayer {
   /** Times they ran today: on every device, for the end-to-end layers. */
   runs: number | null;
   devices?: number;
+  /** Its recordings on the page (reels.json slugs), each with the link's words. */
+  reels: { slug: string; label: string }[];
 }
 
 /**
@@ -148,6 +150,7 @@ export function pyramid(metrics: Metrics): { layers: PyramidLayer[]; holds: bool
       what: 'A crowd of simulated visitors on the live site (JMeter): each user action, timed',
       tests: load ? load.actions.length : null,
       runs: load ? load.samples : null,
+      reels: [{ slug: 'load', label: 'Watch it' }],
     },
     {
       name: 'Live site',
@@ -155,6 +158,7 @@ export function pyramid(metrics: Metrics): { layers: PyramidLayer[]; holds: bool
       tests: smoke?.distinct ?? null,
       runs: smoke?.total ?? null,
       devices: smoke?.devices,
+      reels: [{ slug: 'live-site', label: 'Watch it' }],
     },
     {
       name: 'End to end',
@@ -162,12 +166,17 @@ export function pyramid(metrics: Metrics): { layers: PyramidLayer[]; holds: bool
       tests: regression?.distinct ?? null,
       runs: regression?.total ?? null,
       devices: regression?.devices,
+      reels: [{ slug: 'showcase', label: 'Watch it' }],
     },
     {
       name: 'Unit and API',
       what: 'Components, hooks and functions (Vitest), and the API’s classes and endpoints (JUnit, MockMvc)',
       tests: base,
       runs: base,
+      reels: [
+        { slug: 'unit', label: 'Watch the unit tests' },
+        { slug: 'api', label: 'Watch the API tests' },
+      ],
     },
   ];
   // A pyramid when each layer has no more distinct tests than the one below it (load aside: it is

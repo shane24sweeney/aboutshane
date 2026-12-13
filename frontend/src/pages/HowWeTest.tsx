@@ -134,7 +134,7 @@ function Noise({ data }: { data: Metrics }) {
 }
 
 /** Today's tests as a pyramid: each layer's width is its share of the distinct tests. */
-function Pyramid({ data }: { data: Metrics }) {
+function Pyramid({ data, recorded }: { data: Metrics; recorded: Set<string> }) {
   const { layers, holds } = pyramid(data);
   const widest = Math.max(...layers.map((layer) => layer.tests ?? 0), 1);
   return (
@@ -162,6 +162,14 @@ function Pyramid({ data }: { data: Metrics }) {
                 </>
               )}
               <span className="metrics-muted"> {layer.what}.</span>
+              {layer.reels
+                .filter((reel) => recorded.has(reel.slug))
+                .map((reel) => (
+                  <span key={reel.slug}>
+                    {' '}
+                    <a href={`#reel-${reel.slug}`}>{reel.label}</a>
+                  </span>
+                ))}
             </span>
           </li>
         ))}
@@ -323,7 +331,7 @@ function HowWeTest() {
           down points straight at its cause; one at the top proves the parts work together. Each layer below counts its tests
           once, then how many times they ran today.
         </p>
-        {data ? <Pyramid data={data} /> : <p className="metrics-muted">{state.status === 'loading' ? 'Loading today’s numbers…' : 'Today’s numbers could not be loaded.'}</p>}
+        {data ? <Pyramid data={data} recorded={recorded} /> : <p className="metrics-muted">{state.status === 'loading' ? 'Loading today’s numbers…' : 'Today’s numbers could not be loaded.'}</p>}
       </section>
 
       <section className="metrics-card" aria-labelledby="how-reels">
