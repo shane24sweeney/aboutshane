@@ -341,7 +341,9 @@ reported as flaky. Two causes were fixed in December 2026:
   page has loaded. `support/fixtures.ts` makes Firefox's `goto` read the page's own `readyState`.
   Rarely it loses a new page's first navigation altogether; each Firefox test now starts with one
   small navigation and, if that is lost, moves to a fresh page (noted as a `firefox-lost-navigation`
-  annotation in the report) instead of timing out.
+  annotation in the report) instead of timing out. The same missed events stalled
+  `waitForLoadState('networkidle')`, which comes only after `load` (a 30 s timeout on 2026-12-13); in
+  Firefox it now reads `readyState` too, then waits until no request has been in flight for 500 ms.
 
 **Polluting tests.** A polluter leaves state behind (a cache, a mock, storage, a Spring bean), so a
 later test, the victim, fails only after it has run. The report names the victim, not the culprit.

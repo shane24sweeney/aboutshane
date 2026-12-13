@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { type Page, type TestInfo, test as base } from '@playwright/test';
+import { type Page, type Request, type TestInfo, test as base } from '@playwright/test';
 import { expectedRunningStats } from './running-stats';
 import { PDF_FIXTURE, STATUS_FIXTURE, searchFixture } from './search';
 
@@ -70,6 +70,44 @@ function waitForLoadByReadyState(page: Page) {
       timeout: options?.timeout,
     });
     return response;
+  };
+}
+
+/**
+ * The same missed load events stall page.waitForLoadState: 'networkidle' only comes after 'load',
+ * so in Firefox it once waited out the whole test (the daily run of 2026-12-13, Responsiveness on
+ * Firefox: timed out after 30 s, passed in 2 s on retry). So in Firefox, waitForLoadState reads
+ * the page too: 'load' is document.readyState 'complete', and 'networkidle' is that plus
+ * Playwright's own rule, no request in flight for 500 ms, counted from the page's request events.
+ */
+const NETWORK_IDLE_MS = 500;
+
+function waitForLoadStateByReadyState(page: Page) {
+  const inFlight = new Set<Request>();
+  let lastChange = Date.now();
+  const settle = (request: Request) => {
+    inFlight.delete(request);
+    lastChange = Date.now();
+  };
+  page.on('request', (request) => {
+    inFlight.add(request);
+    lastChange = Date.now();
+  });
+  page.on('requestfinished', settle);
+  page.on('requestfailed', settle);
+
+  const original = page.waitForLoadState.bind(page);
+  page.waitForLoadState = async (state = 'load', options) => {
+    if (state === 'domcontentloaded') return original(state, options);
+    const started = Date.now();
+    await page.waitForFunction(() => document.readyState === 'complete', undefined, { timeout: options?.timeout });
+    if (state !== 'networkidle') return;
+    while (inFlight.size > 0 || Date.now() - lastChange < NETWORK_IDLE_MS) {
+      if (options?.timeout && Date.now() - started > options.timeout) {
+        throw new Error(`waitForLoadState('networkidle'): ${inFlight.size} requests still in flight after ${options.timeout} ms`);
+      }
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
   };
 }
 
@@ -145,7 +183,10 @@ async function firefoxPageThatNavigates(page: Page, baseURL: string, testInfo: T
 export const test = base.extend({
   page: async ({ page: first, browserName, baseURL }, use, testInfo) => {
     const page = browserName === 'firefox' && baseURL ? await firefoxPageThatNavigates(first, baseURL, testInfo) : first;
-    if (browserName === 'firefox') waitForLoadByReadyState(page);
+    if (browserName === 'firefox') {
+      waitForLoadByReadyState(page);
+      waitForLoadStateByReadyState(page);
+    }
     // Headed Firefox on CI's virtual display (HEADED_FIREFOX, for WebGL) has a real pointer, resting
     // mid-screen. Whatever renders under it is hovered: a carousel pauses, a search result becomes the
     // chosen one. Park it in the corner, as a headless browser's pointer is.
