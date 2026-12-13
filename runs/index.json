@@ -3,16 +3,16 @@
  "runs": [
   {
    "date": "2026-12-13",
-   "status": "healthy",
-   "checks": 5477,
-   "checksPassed": 5477,
-   "failed": 0,
+   "status": "attention",
+   "checks": 5671,
+   "checksPassed": 5668,
+   "failed": 3,
    "flaky": 0,
    "skipped": 0,
    "devices": 23,
-   "coverage": 99.56140350877193,
-   "median": 77,
-   "run": "https://github.com/shane24sweeney/aboutshane/actions/runs/49139670245",
+   "coverage": 99.57627118644068,
+   "median": 19,
+   "run": "https://github.com/shane24sweeney/aboutshane/actions/runs/49148204671",
    "detail": true
   },
   {
