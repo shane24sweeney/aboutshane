@@ -1,0 +1,33 @@
+# Security updates only, grouped: one pull request per ecosystem instead of one per package. Every
+# Dependabot pull request runs the whole CI, and each merge to master makes Dependabot update all of
+# them, so separate pull requests used to queue several full CI runs at once.
+# open-pull-requests-limit: 0 keeps routine version updates off; security updates still open.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    groups:
+      npm-security:
+        applies-to: security-updates
+        patterns: ['*']
+  - package-ecosystem: maven
+    directory: /backend
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    groups:
+      maven-security:
+        applies-to: security-updates
+        patterns: ['*']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    groups:
+      actions-security:
+        applies-to: security-updates
+        patterns: ['*']

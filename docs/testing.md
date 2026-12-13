@@ -63,7 +63,7 @@ flowchart LR
   push --> backend["Backend job<br/>API tests (mvn verify)"]
   push --> infra["Infrastructure job<br/>cfn-lint"]
   frontend -- "build" --> e2e["End-to-end job, 8 shards in parallel<br/>desktop · 2 Android · 3 iPhones<br/>incl. mobile and accessibility"]
-  frontend -- "build" --> xb["Cross-browser job (not required), 12 shards<br/>Chrome · Edge · Firefox · Safari<br/>3 iPads · 4 newer iPhones · Tab S9 · 5 newer Androids"]
+  frontend -- "build" --> xb["Cross-browser job (not required; master only, not PRs), 12 shards<br/>Chrome · Edge · Firefox · Safari<br/>3 iPads · 4 newer iPhones · Tab S9 · 5 newer Androids"]
 
   daily --> unit["UI and API jobs<br/>unit tests · code coverage (UI: unit + browser in 6 shards)"]
   daily --> regression["Regression job, 16 shards<br/>every browser, phone and tablet"]
