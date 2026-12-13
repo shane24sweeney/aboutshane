@@ -76,7 +76,7 @@ stack to create the Lambda function's IAM role, and `CAPABILITY_NAMED_IAM` the
 `aboutshane-report-email` role the daily test-report workflow uses to send its email. The backend's resources:
 
 | Resource | What it is | Key settings |
-|---|---|---|
+| --- | --- | --- |
 | `ContactMessagesTable` | DynamoDB table for contact messages | Pay per request; messages expire after a year |
 | `SesDomainIdentity`, `SesDkimRecords` | Lets SES send as `noreply@selenium-automation.com` | Writes the DKIM records into Route 53 |
 | `SesRecipientIdentity` | The address that receives messages | Must be verified while SES is in sandbox mode |
@@ -106,7 +106,7 @@ a normal HTTP request for Spring Boot. The controllers are ordinary Spring code,
 tests exercise the same controllers with MockMvc.
 
 | Endpoint | Does |
-|---|---|
+| --- | --- |
 | `GET /api/health` | Returns `{"status":"ok"}` |
 | `POST /api/contact` | Validates the message, drops honeypot spam, saves it to DynamoDB, then emails it. A failed email never loses a saved message |
 | `GET /api/content/{profile,about,resume,testimonials,education,charity,running}` | Page text as JSON, cacheable for 5 minutes |

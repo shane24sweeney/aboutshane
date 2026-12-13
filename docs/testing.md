@@ -7,7 +7,7 @@ tests cover, where they live, when they run and how to run them. When a test fai
 ## At a glance
 
 | # | Type | Tool | Where it lives | Runs | Command |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | 1 | [Unit and component](#1-unit-and-component-tests) | Vitest, Testing Library | `tests/unit/` | Every push and PR | `npm test` |
 | 2 | [API](#2-api-tests) | JUnit 5, MockMvc, Mockito | `backend/src/test/` | Every push and PR | `cd backend && mvn verify` |
 | 3 | [Regression (end-to-end)](#3-regression-tests-end-to-end) | Playwright, TypeScript | `tests/e2e/regression/` | Every push and PR | `npm run test:regression` |
@@ -23,7 +23,7 @@ tests cover, where they live, when they run and how to run them. When a test fai
 The Playwright tests are split into two suites, each in its own folder:
 
 | | Regression | Smoke |
-|---|---|---|
+| --- | --- | --- |
 | Folder | `tests/e2e/regression/` | `tests/e2e/smoke/` |
 | Question it answers | Did this change break anything? | Is the live site up and working? |
 | Target | The local production build, with mocked APIs | selenium-automation.com and its real API |
@@ -43,7 +43,7 @@ so they run with their own suite and can also be run on their own (commands in
 [tests/README.md](../tests/README.md#negative-tests)).
 
 | Layer | Tag | What they check |
-|---|---|---|
+| --- | --- | --- |
 | Unit (Vitest) | `tags: ['negative']` | Contact form: 400, 429 and 500 responses, network failure, whitespace-only fields, retrying after an error, the hidden spam trap. Page content: falling back to the bundled copy when the API errors, times out, returns 404, non-JSON, an empty body or the wrong shape |
 | API (JUnit) | `@Tag("negative")` | Contact API: missing, blank, invalid and over-length fields; an empty object; malformed JSON, arrays, strings and truncated bodies; non-JSON content type (415); wrong method (405); unknown paths (404); internal errors hidden as `internal_error`; spam-trap submissions dropped; a failed save reported, a failed email not losing the message. Content API: unknown, wrongly cased and nested pages (404); writes rejected (405) |
 | Regression (Playwright) | `@negative` | Contact form: required fields, invalid email, fields stopping at their length limits, 400, 429 and 500 responses, network failure, a double click sending once, the spam trap. Content: falling back when the API fails, returns 404, non-JSON or the wrong shape, or drops the connection. Navigation: unknown, nested, wrongly cased and script-like paths redirecting home |
@@ -190,7 +190,7 @@ flowchart TD
 ```
 
 | | Android | iOS |
-|---|---|---|
+| --- | --- | --- |
 | Emulated, every push and PR | On Chromium: `mobile` (Pixel 7, 412px wide), `mobile-small` (Galaxy S24, 360px) | On WebKit, the engine behind Safari: `mobile-safari` (iPhone 15, 393px), `mobile-safari-small` (iPhone SE, 375px), `mobile-safari-large` (iPhone 15 Pro Max, 430px) |
 | Emulated, cross-browser | On Chromium: `phone-pixel-9` (Pixel 9), `phone-pixel-10-pro-xl` (Pixel 10 Pro XL), `phone-galaxy-a55` (Galaxy A55, 480px), `phone-galaxy-z-flip-7` (Galaxy Z Flip7), `phone-galaxy-z-fold-7` (Galaxy Z Fold7 unfolded, 984px), `tablet-android` (Galaxy Tab S9) | On WebKit: `phone-iphone-16e` (iPhone 16e), `phone-iphone-air` (iPhone Air), `phone-iphone-17-pro` (iPhone 17 Pro), `phone-iphone-17-pro-max` (iPhone 17 Pro Max), `tablet-ipad` (iPad 11th gen), `tablet-ipad-mini` (iPad mini), `tablet-ipad-pro-11` (iPad Pro 11") |
 | Live site, daily | `production-mobile`: Pixel 7 | `production-mobile-safari`: iPhone 15 |
@@ -357,6 +357,16 @@ npm run find-polluter -- api "ContactServiceTest#aFailedSaveIsReported" --repeat
 ```
 
 `--repeat=N` runs each group N times, for a victim that only fails some of the time.
+
+**Its own code coverage, held at 100%.** `npm run test:coverage:heavy-pill` runs the unit tests and
+measures only the Heavy Pill method's code: the finder (`scripts/find-polluter/`) and the Metrics
+page's explainer (`PolluterSearch.tsx`, `PolluterSearch3D.tsx`, `content/polluterSearch.ts`). It
+fails below 100% of statements, branches, functions or lines, and runs in the required Frontend
+check, so no pull request can leave part of it untested. The finder's command line takes its test
+runners and files through an `io` object (`cli.mjs`), so `findPolluterCli.test.ts` drives every path
+(each suite, `--repeat`, each verdict, every error) with fake Vitest, Playwright and Maven runs; the
+3D view is tested against a stand-in for three.js. The daily run publishes the four figures, and the
+Metrics page shows them under the explainer.
 
 ## 11. Recording of tests running (Metrics page)
 

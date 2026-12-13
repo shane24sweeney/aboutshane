@@ -17,6 +17,20 @@ export interface Coverage {
   linesTotal: number;
 }
 
+export interface CoverageMeasure {
+  pct: number;
+  covered: number;
+  total: number;
+}
+
+/** Code coverage of the Heavy Pill method on its own (`npm run test:coverage:heavy-pill`). */
+export interface HeavyPillCoverage {
+  statements: CoverageMeasure;
+  branches: CoverageMeasure;
+  functions: CoverageMeasure;
+  lines: CoverageMeasure;
+}
+
 export interface DevSuite {
   totals: Counts;
   total: number;
@@ -61,7 +75,8 @@ export interface Metrics {
   runUrl: string;
   kpis: { label: string; value: string; sub: string; tone?: 'good' | 'bad' }[];
   overall: Counts;
-  development: { ui: DevSuite | null; api: DevSuite | null };
+  /** heavyPill is missing in reports from before December 2026. */
+  development: { ui: DevSuite | null; api: DevSuite | null; heavyPill?: HeavyPillCoverage | null };
   qa: {
     regression: PlaywrightSuite | null;
     smoke: PlaywrightSuite | null;

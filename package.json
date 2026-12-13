@@ -13,6 +13,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage --reporter=default --reporter=json --outputFile.json=test-results/unit.json",
+    "test:coverage:heavy-pill": "vitest run --config vitest.heavy-pill.config.ts --coverage",
     "build:coverage": "COVERAGE=1 npm run build",
     "test:coverage:browser": "rm -rf coverage-browser && COVERAGE=1 playwright test --project=desktop --project=mobile --project=mobile-safari",
     "coverage:merge": "node scripts/coverage/merge.mjs",

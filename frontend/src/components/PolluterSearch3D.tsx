@@ -22,6 +22,8 @@ const COLOURS = {
   victimIdle: '#d29922',
 };
 const COLUMNS = 8;
+/** What a step change does while there is no 3D scene (no WebGL, or before it is built). */
+const idle = () => {};
 
 function webglAvailable() {
   try {
@@ -56,7 +58,7 @@ function layout(total: number, polluter: number, steps: Weighing[], step: number
 function PolluterSearch3D({ total, polluter, steps, step }: PolluterSearch3DProps) {
   const stage = useRef<HTMLDivElement>(null);
   const [supported] = useState(webglAvailable);
-  const apply = useRef<(step: number) => void>(() => {});
+  const apply = useRef<(step: number) => void>(idle);
 
   useEffect(() => {
     const host = stage.current;
@@ -186,7 +188,7 @@ function PolluterSearch3D({ total, polluter, steps, step }: PolluterSearch3DProp
       disposables.forEach((d) => d.dispose());
       renderer.dispose();
       renderer.domElement.remove();
-      apply.current = () => {};
+      apply.current = idle;
     };
   }, [supported, total, polluter, steps]);
 

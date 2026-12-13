@@ -217,6 +217,17 @@ test.describe('polluting-test search (the Heavy Pill method)', () => {
       for (const [i, [group, victim]] of POLLUTER_RUNS.entries()) await expect(runs.nth(i)).toHaveText(`${group} → victim ${victim}`);
     });
   });
+
+  test('shows the method’s own code coverage from the daily report', async ({ page }) => {
+    await given('the visitor opens Metrics', () => page.goto('/metrics'));
+    const figures = section(page).getByLabel('Code coverage of the Heavy Pill method, in the latest daily run');
+    await then('statements, branches, functions and lines are each at 100%', async () => {
+      await expect(figures.locator('dt')).toHaveText(['Statements', 'Branches', 'Functions', 'Lines']);
+      await expect(figures.locator('dd strong')).toHaveText(['100%', '100%', '100%', '100%']);
+      await expect(figures.locator('dd').nth(1)).toContainText('140 of 140');
+    });
+    await and('it says how it is measured and kept there', () => expect(section(page).getByText('npm run test:coverage:heavy-pill')).toBeVisible());
+  });
 });
 
 

@@ -219,7 +219,7 @@ function Dashboard({ data }: { data: MetricsData }) {
 
       <TestVideo />
 
-      <PolluterSearch />
+      <PolluterSearch coverage={data.development.heavyPill} />
 
       <div className="metrics-pair">
         <section className="metrics-card" aria-labelledby="metrics-devices">

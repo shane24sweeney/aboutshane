@@ -9,6 +9,7 @@
 /coverage
 /coverage-browser
 /coverage-combined
+/coverage-heavy-pill
 
 # production
 /frontend/build

@@ -3,7 +3,7 @@
 How to find out why a test failed, one guide per place it can fail:
 
 | Guide | Use it when |
-|---|---|
+| --- | --- |
 | [desktop.md](desktop.md) | A desktop Playwright test fails on your machine, or you're writing a new one |
 | [mobile.md](mobile.md) | A test fails on an emulated Android phone or iPhone, or a layout looks wrong on phones |
 | [ci-cd.md](ci-cd.md) | A GitHub Actions check fails on a push or pull request, or the daily production run fails |
@@ -13,7 +13,7 @@ How to find out why a test failed, one guide per place it can fail:
 Run these from the repo root after `npm ci` and `npm run build`:
 
 | Command | What it does |
-|---|---|
+| --- | --- |
 | `npm run debug:desktop` | Opens Playwright's UI mode with the desktop tests: pick a test, watch it run, step through each action |
 | `npm run debug:mobile` | The same for the five emulated phones |
 | `npm run inspect:ios` / `npm run inspect:android` | Opens the site as a phone to inspect elements, ids and locators ([mobile.md](mobile.md#inspect-elements-on-ios-and-android)) |
