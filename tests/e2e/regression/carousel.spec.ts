@@ -50,7 +50,9 @@ test.describe('carousels', () => {
         for (let slide = 2; slide <= count + 1; slide += 1) {
           const shown = ((slide - 1) % count) + 1;
           await when(`they move to slide ${shown} of ${count}`, async () => {
-            await page.getByRole('button', { name: 'Next slide' }).click();
+            // Clicked without scrolling it into view: at the bottom of a tall page the button can sit
+            // just above the screen, and Playwright's own scroll to reach it would read as a jump.
+            await page.getByRole('button', { name: 'Next slide' }).dispatchEvent('click');
             await expect(page.locator('.site-carousel-position')).toHaveText(`${shown} of ${count}`);
             await settled(page);
           });
