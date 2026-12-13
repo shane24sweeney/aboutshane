@@ -7,7 +7,7 @@ import './TestVideo.css';
 type State = { status: 'loading' } | { status: 'ready'; showcase: Recording } | { status: 'missing' };
 
 /**
- * A recording of a few end-to-end tests running in Chrome, made each morning by the daily workflow
+ * A recording of a few end-to-end tests running in Chrome, made each day by the daily workflow
  * and served from GitHub Pages. The How we test page has the other recordings.
  */
 function TestVideo() {
@@ -34,7 +34,7 @@ function TestVideo() {
     <section className="metrics-card" aria-labelledby="metrics-video">
       <h2 id="metrics-video">Watch the tests run</h2>
       <p className="metrics-muted">
-        A recording of {showcase ? showcase.tests.length : 'a few'} end-to-end tests running in Chrome, made each morning by the
+        A recording of {showcase ? showcase.tests.length : 'a few'} end-to-end tests running in Chrome, made each day by the
         daily test run, slowed down so you can follow along. Each one is captioned with its name, then its result.{' '}
         <Link to="/how-we-test">More recordings: phones, Firefox, accessibility, security →</Link>
       </p>

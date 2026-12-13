@@ -14,7 +14,7 @@ const reel = recordReel({
   slug: 'load',
   title: 'Load test (JMeter)',
   about:
-    'A crowd of simulated visitors on the live site, each pressing every button. JMeter’s own dashboard from this morning’s run: how many requests, how fast, and whether any failed.',
+    'A crowd of simulated visitors on the live site, each pressing every button. JMeter’s own dashboard from today’s run: how many requests, how fast, and whether any failed.',
   titles: TITLES,
   context: { baseURL: `http://localhost:${PORT}` },
   mocks: false,

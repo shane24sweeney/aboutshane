@@ -3,7 +3,7 @@ import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Metrics } from '../../frontend/src/api/metrics';
 import { fetchReels, SHOWCASE_URL } from '../../frontend/src/api/showcase';
-import { flakeToday, framesMatrix, percent, pyramid, TMMI, wilson } from '../../frontend/src/content/qaStrategy';
+import { flakeToday, framesMatrix, percent, pyramid, screenKind, screensTested, TMMI, wilson } from '../../frontend/src/content/qaStrategy';
 import HowWeTest from '../../frontend/src/pages/HowWeTest';
 import metricsSample from '../e2e/support/metrics.sample.json';
 import reelsSample from '../e2e/support/reels.sample.json';
@@ -110,6 +110,32 @@ describe('the test pyramid', () => {
   });
 });
 
+describe('the screens frame', () => {
+  // Every device the daily run tested on December 13, 2026, as scripts/test-report/build.mjs names them.
+  const devices = (...names: string[]) => names.map((device) => ({ device, regression: null, smoke: null }));
+  const all = devices(
+    'Desktop (Chrome)', 'Android · Pixel 7', 'Android · Galaxy S24', 'iPhone 15', 'iPhone SE', 'iPhone 15 Pro Max',
+    'Google Chrome', 'Microsoft Edge', 'Firefox', 'Safari (macOS)', 'iPad (11th gen)', 'iPad mini', 'iPad Pro 11"',
+    'iPhone 16e', 'iPhone Air', 'iPhone 17 Pro', 'iPhone 17 Pro Max', 'Android tablet · Galaxy Tab S9',
+    'Android · Pixel 9', 'Android · Pixel 10 Pro XL', 'Android · Galaxy A55', 'Android · Galaxy Z Flip7',
+    'Android · Galaxy Z Fold7 (unfolded)',
+  );
+
+  it('counts the tablets and phones the daily run tested', () => {
+    expect(all.filter(({ device }) => screenKind(device) === 'desktop')).toHaveLength(5);
+    expect(screensTested(all)).toBe('Desktop, 4 tablets and 14 phones; mouse, touch and keyboard');
+  });
+
+  it('says one of a kind in the singular, and leaves out kinds not tested', () => {
+    expect(screensTested(devices('Desktop (Chrome)', 'iPad mini'))).toBe('Desktop and 1 tablet; mouse, touch and keyboard');
+    expect(screensTested(devices('iPhone 15'))).toBe('1 phone; mouse, touch and keyboard');
+  });
+
+  it('falls back to words, not a zero, when the report lists no devices', { tags: ['negative'] }, () => {
+    expect(screensTested([])).toBe('Desktops, tablets and phones; mouse, touch and keyboard');
+  });
+});
+
 describe('the TMMi self-assessment', () => {
   it('rates every process area of levels 2 to 5, each with its evidence', () => {
     expect(TMMI.map((l) => l.level)).toEqual([2, 3, 4, 5]);
@@ -143,6 +169,13 @@ describe('How we test page', () => {
     const table = screen.getByRole('region', { name: 'TMMi self-assessment' });
     expect(within(table).getAllByRole('row')).toHaveLength(1 + 16);
     expect(screen.getByText('This is a self-assessment')).toBeInTheDocument();
+  });
+
+  it('counts the screens in the Frames list from today’s report, and says it in words until then', async () => {
+    serve();
+    render(<HowWeTest />, { wrapper: MemoryRouter });
+    expect(screen.getByText(/^Desktops, tablets and phones; mouse/)).toBeInTheDocument();
+    expect(await screen.findByText('Desktop and 5 phones; mouse, touch and keyboard', { exact: false })).toBeInTheDocument();
   });
 
   it('shows the two quotes, attributed honestly', async () => {

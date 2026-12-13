@@ -16,7 +16,7 @@ const TITLES = [
 const reel = recordReel({
   slug: 'live-site',
   title: 'The live site',
-  about: 'Read-only checks against the real site and its API, run after every deploy and each morning: what a visitor gets today.',
+  about: 'Read-only checks against the real site and its API, run after every deploy and every day: what a visitor gets today.',
   titles: TITLES,
   context: { baseURL: LIVE },
   mocks: false,
