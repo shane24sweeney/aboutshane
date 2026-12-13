@@ -14,9 +14,10 @@ export { expect } from '@playwright/test';
  * The Metrics page's metrics.json (from GitHub Pages) is served from ./metrics.sample.json.
  * Search, status and the résumé PDF are served by ./search.ts; visitor numbers by ./visitors.sample.json.
  * The daily recordings of tests running are described by ./showcase.sample.json (Metrics) and
- * ./reels.sample.json (How we test).
+ * ./reels.sample.json (How we test). The Test history's index is ./runs.sample.json.
  */
 const METRICS = readFileSync(new URL('./metrics.sample.json', import.meta.url), 'utf8');
+const RUNS = readFileSync(new URL('./runs.sample.json', import.meta.url), 'utf8');
 const VISITORS = readFileSync(new URL('./visitors.sample.json', import.meta.url), 'utf8');
 const SHOWCASE = readFileSync(new URL('./showcase.sample.json', import.meta.url), 'utf8');
 const REELS = readFileSync(new URL('./reels.sample.json', import.meta.url), 'utf8');
@@ -87,6 +88,13 @@ export async function mockSiteApis(page: Page) {
   await page.route('https://shane24sweeney.github.io/aboutshane/metrics.json', (route) =>
     route.fulfill({ contentType: 'application/json', body: METRICS }),
   );
+  // The Test history: the sample index, and the sample metrics as each kept day's full figures.
+  await page.route('https://shane24sweeney.github.io/aboutshane/runs/**', (route) => {
+    const file = new URL(route.request().url()).pathname.split('/').pop() ?? '';
+    if (file === 'index.json') return route.fulfill({ contentType: 'application/json', body: RUNS });
+    const kept = (JSON.parse(RUNS) as { runs: { date: string; detail: boolean }[] }).runs.some((run) => run.detail && `${run.date}.json` === file);
+    return kept ? route.fulfill({ contentType: 'application/json', body: METRICS }) : route.fulfill({ status: 404, body: '' });
+  });
   await page.route('**/api/search?**', (route) => {
     const q = (new URL(route.request().url()).searchParams.get('q') ?? '').trim();
     return q.length < 2 || q.length > 100

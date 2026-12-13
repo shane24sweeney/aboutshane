@@ -278,7 +278,8 @@ jobs:
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      # write: commits the day's results to the report-history branch (the Test history tab).
+      contents: write
       actions: read
       pull-requests: read
       id-token: write
@@ -320,6 +321,22 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
       - run: node scripts/test-report/build.mjs reports site
+      # Test history: keeps the day's results for good on the report-history branch, and publishes
+      # every day's with the report (site/runs). Free: the repository is public. If it fails, the
+      # report still publishes, without the history.
+      - name: Keep the day's results
+        continue-on-error: true
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git fetch --depth=1 origin report-history
+          git worktree add history FETCH_HEAD
+          node scripts/test-report/archive.mjs site history
+          # Published first, so a failed push loses only the branch's copy of today.
+          cp -R history/runs site/runs
+          git -C history add runs
+          git -C history commit -q -m "Results of $(jq -r .generatedAt site/metrics.json | cut -c1-10)"
+          git -C history push origin HEAD:refs/heads/report-history
       # The Metrics page's recording of tests running, served from GitHub Pages with the report.
       - uses: actions/download-artifact@v8
         continue-on-error: true
@@ -363,6 +380,15 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site
+      # The day's full reports, downloadable from this run for 90 days (the Test history links here).
+      - uses: actions/upload-artifact@v7
+        with:
+          name: daily-report
+          path: |
+            site
+            !site/showcase
+            !site/runs
+          retention-days: 90
       - uses: actions/upload-artifact@v7
         with:
           name: report-email

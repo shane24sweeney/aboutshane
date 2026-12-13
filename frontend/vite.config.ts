@@ -5,7 +5,7 @@ import istanbul from 'vite-plugin-istanbul';
 import { SECURITY_HEADERS } from './security-headers';
 
 /** Pages pre-rendered to <page>/index.html by scripts/prerender.mjs; keep in step with App.tsx. */
-const PAGES = ['home', 'about', 'contact', 'resume', 'testimonials', 'education', 'charity', 'running', 'metrics', 'how-we-test', 'analytics'];
+const PAGES = ['home', 'about', 'contact', 'resume', 'testimonials', 'education', 'charity', 'running', 'metrics', 'how-we-test', 'test-history', 'analytics'];
 
 /** Serves /resume from resume/index.html in `npm run preview`, as CloudFront's SpaRoutingFunction does. */
 function prerenderedPages(): Plugin {

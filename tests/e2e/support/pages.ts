@@ -9,6 +9,7 @@ export const pages = [
   { path: '/testimonials', group: 'Experience', tab: 'Testimonials', heading: 'Testimonials' },
   { path: '/metrics', group: 'Projects', tab: 'Quality dashboard', heading: 'Quality dashboard' },
   { path: '/how-we-test', group: 'Projects', tab: 'How we test', heading: 'How we test' },
+  { path: '/test-history', group: 'Projects', tab: 'Test history', heading: 'Test history' },
   { path: '/analytics', group: 'Projects', tab: 'Site analytics', heading: 'Site analytics' },
   { path: '/about', group: 'About', tab: 'About me', heading: 'About Shane' },
   { path: '/running', group: 'About', tab: 'Running', heading: 'Running' },
