@@ -125,17 +125,17 @@ describe('the recordings list', () => {
 });
 
 describe('How we test page', () => {
-it('shows the pyramid from today’s report, and the TMMi table, labelled as a self-assessment', async () => {
-  serve();
-  render(<HowWeTest />, { wrapper: MemoryRouter });
-  const layers = await screen.findByRole('list', { name: /from the top of the pyramid to its base/ });
-  expect(within(layers).getAllByRole('listitem')).toHaveLength(4);
-  expect(within(layers).getByText(/112 tests · 665 runs on 6 browsers and devices/)).toBeInTheDocument();
-  expect(screen.getByText(/the shape holds/)).toBeInTheDocument();
-  const table = screen.getByRole('region', { name: 'TMMi self-assessment' });
-  expect(within(table).getAllByRole('row')).toHaveLength(1 + 16);
-  expect(screen.getByText('This is a self-assessment')).toBeInTheDocument();
-});
+  it('shows the pyramid from today’s report, and the TMMi table, labelled as a self-assessment', async () => {
+    serve();
+    render(<HowWeTest />, { wrapper: MemoryRouter });
+    const layers = await screen.findByRole('list', { name: /from the top of the pyramid to its base/ });
+    expect(within(layers).getAllByRole('listitem')).toHaveLength(4);
+    expect(within(layers).getByText(/112 tests · 665 runs on 6 browsers and devices/)).toBeInTheDocument();
+    expect(screen.getByText(/the shape holds/)).toBeInTheDocument();
+    const table = screen.getByRole('region', { name: 'TMMi self-assessment' });
+    expect(within(table).getAllByRole('row')).toHaveLength(1 + 16);
+    expect(screen.getByText('This is a self-assessment')).toBeInTheDocument();
+  });
 
   it('shows the two quotes, attributed honestly', async () => {
     serve();
@@ -159,6 +159,15 @@ it('shows the pyramid from today’s report, and the TMMi table, labelled as a s
     fireEvent.click(screen.getByRole('button', { name: '▶ Play: Security and bad input' }));
     expect(container.querySelectorAll('video')).toHaveLength(1);
     expect(container.querySelector('video')).toHaveAttribute('src', `${SHOWCASE_URL}security.webm`);
+  });
+
+  it('names the devices where tests passed only on a retry', async () => {
+    const devices = metrics.devices.map((d, i) => (i === 0 && d.regression ? { ...d, regression: { ...d.regression, flaky: 2 } } : d));
+    const flaky = { ...metrics, devices, qa: { ...metrics.qa, regression: { ...metrics.qa.regression!, totals: { ...metrics.qa.regression!.totals, flaky: 2 } } } };
+    serve(reelsSample, flaky);
+    render(<HowWeTest />, { wrapper: MemoryRouter });
+    const where = `Where: ${metrics.devices[0]!.device} (2).`;
+    expect(await screen.findByText((_, el) => el?.tagName === 'P' && !!el.textContent?.includes(where))).toBeInTheDocument();
   });
 
   it('still explains everything when the report and recordings are missing', { tags: ['negative'] }, async () => {
