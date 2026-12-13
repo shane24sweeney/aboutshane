@@ -89,8 +89,13 @@ function useReels(): ReelsState {
   return state;
 }
 
-function Reels() {
-  const state = useReels();
+/** The recordings, from the daily run's reels.json. Loaded once for the page: the frames list links to them. */
+function Reels({ state }: { state: ReelsState }) {
+  // A link to one recording (#reel-iphone) can't scroll there on arrival, since it loads afterwards.
+  const ready = state.status === 'ready';
+  useEffect(() => {
+    if (ready && window.location.hash.startsWith('#reel-')) document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
+  }, [ready]);
   if (state.status !== 'ready') {
     return (
       <p className="metrics-muted" data-testid="reels-empty">
@@ -231,6 +236,8 @@ function Tmmi() {
 function HowWeTest() {
   const state = useMetrics();
   const data = state.status === 'ready' ? state.data : null;
+  const reels = useReels();
+  const recorded = new Set(reels.status === 'ready' ? reels.reels.map((reel) => reel.slug) : []);
   return (
     <div className="metrics-page how-page">
       <h1>How we test</h1>
@@ -281,7 +288,8 @@ function HowWeTest() {
               {FRAMES.map((frame) => (
                 <li key={frame.name}>
                   <b>{frame.name}.</b> {frame.examples}
-                  {frame.reel && (
+                  {/* Only once its recording is there to jump to. */}
+                  {frame.reel && recorded.has(frame.reel) && (
                     <>
                       {' '}
                       <a href={`#reel-${frame.reel}`}>Watch it</a>
@@ -325,7 +333,7 @@ function HowWeTest() {
           along. Each check is captioned with its name and then its result; a failure would show as a failure. Nothing downloads
           until you press play.
         </p>
-        <Reels />
+        <Reels state={reels} />
       </section>
 
       <section className="metrics-card" aria-labelledby="how-time">

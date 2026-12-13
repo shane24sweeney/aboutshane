@@ -79,6 +79,30 @@ test('draws today’s test pyramid and the TMMi self-assessment', async ({ page 
     });
   });
 
+  test('each frame’s “Watch it” link jumps to its recording, also when opened directly', async ({ page }) => {
+    await given('the visitor opens How we test', () => page.goto('/how-we-test'));
+    const iphone = page.getByRole('heading', { level: 3, name: 'On an iPhone' });
+    await then('every “Watch it” link points at a recording on the page', async () => {
+      await expect(iphone).toBeAttached();
+      for (const href of await page.getByRole('link', { name: 'Watch it' }).evaluateAll((links) => links.map((a) => a.getAttribute('href')!))) {
+        await expect(page.locator(href)).toHaveCount(1);
+      }
+    });
+    await when('they open a link to the iPhone recording in a new visit', async () => {
+      await page.goto('/how-we-test#reel-iphone');
+    });
+    await then('the page scrolls to it once the recordings load', () => expect(iphone).toBeInViewport());
+  });
+
+  test('has no “Watch it” links before any recording is published', { tag: '@negative' }, async ({ page }) => {
+    await given('there are no recordings yet', () => page.route('**/showcase/reels.json', (route) => route.fulfill({ status: 404 })));
+    await when('the visitor opens How we test', () => page.goto('/how-we-test'));
+    await then('it says the recordings are coming, and links to none', async () => {
+      await expect(page.getByTestId('reels-empty')).toHaveText('The recordings appear after the next daily test run.');
+      await expect(page.getByRole('link', { name: 'Watch it' })).toHaveCount(0);
+    });
+  });
+
   test('is linked from the quality dashboard, and links back', async ({ page }) => {
     await given('the visitor is on the quality dashboard', () => page.goto('/metrics'));
     await when('they follow "See how we test"', () => page.getByRole('link', { name: /See how we test/ }).click());

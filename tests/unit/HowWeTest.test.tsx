@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Metrics } from '../../frontend/src/api/metrics';
 import { fetchReels, SHOWCASE_URL } from '../../frontend/src/api/showcase';
 import { flakeToday, framesMatrix, percent, pyramid, TMMI, wilson } from '../../frontend/src/content/qaStrategy';
@@ -10,6 +10,14 @@ import reelsSample from '../e2e/support/reels.sample.json';
 
 const metrics = metricsSample as unknown as Metrics;
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+
+/** jsdom has no scrollIntoView: give elements one for a test; afterEach takes it away again. */
+function stubScroll(scroll: (this: Element) => void) {
+  Element.prototype.scrollIntoView = scroll;
+}
+afterEach(() => {
+  delete (Element.prototype as Partial<Element>).scrollIntoView;
+});
 
 /** Answers metrics.json and reels.json with the given bodies. */
 function serve(reels: unknown = reelsSample, report: unknown = metrics) {
@@ -168,6 +176,52 @@ describe('How we test page', () => {
     render(<HowWeTest />, { wrapper: MemoryRouter });
     const where = `Where: ${metrics.devices[0]!.device} (2).`;
     expect(await screen.findByText((_, el) => el?.tagName === 'P' && !!el.textContent?.includes(where))).toBeInTheDocument();
+  });
+
+  it('links each frame to its recording only once that recording has loaded', async () => {
+    serve();
+    const { container } = render(<HowWeTest />, { wrapper: MemoryRouter });
+    await screen.findByRole('heading', { level: 3, name: 'On an iPhone' });
+    const links = screen.getAllByRole('link', { name: 'Watch it' });
+    expect(links.length).toBeGreaterThan(0);
+    for (const link of links) expect(container.querySelector(link.getAttribute('href')!)).not.toBeNull();
+  });
+
+  it('has no links to recordings that are not there', { tags: ['negative'] }, async () => {
+    serve({ reels: [] });
+    render(<HowWeTest />, { wrapper: MemoryRouter });
+    expect(await screen.findByText('The recordings appear after the next daily test run.')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Watch it' })).toBeNull();
+  });
+
+  it('scrolls to the recording a link points at, once it has loaded', async () => {
+    const scrolled: string[] = [];
+    stubScroll(function (this: Element) {
+      scrolled.push(this.id);
+    });
+    window.history.replaceState(null, '', '#reel-iphone');
+    try {
+      serve();
+      render(<HowWeTest />, { wrapper: MemoryRouter });
+      await screen.findByRole('heading', { level: 3, name: 'On an iPhone' });
+      expect(scrolled).toEqual(['reel-iphone']);
+    } finally {
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+  });
+
+  it('does not scroll for other links on the page', async () => {
+    const scroll = vi.fn();
+    stubScroll(scroll);
+    window.history.replaceState(null, '', '#how-relativity');
+    try {
+      serve();
+      render(<HowWeTest />, { wrapper: MemoryRouter });
+      await screen.findByRole('heading', { level: 3, name: 'On an iPhone' });
+      expect(scroll).not.toHaveBeenCalled();
+    } finally {
+      window.history.replaceState(null, '', window.location.pathname);
+    }
   });
 
   it('still explains everything when the report and recordings are missing', { tags: ['negative'] }, async () => {
