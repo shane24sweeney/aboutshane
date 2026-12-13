@@ -32,12 +32,16 @@ class VisitorStatsTest {
     };
     private final VisitorStats stats = new VisitorStats(URI.create("https://example.test/visitors.json"), http, new ObjectMapper(), clock);
 
-    @SuppressWarnings({"unchecked", "rawtypes"})
+    // Typed matchers, so the mocks need no unchecked casts.
+    private static HttpResponse.BodyHandler<String> anyHandler() {
+        return any();
+    }
+
     private void answer(int status, String body) throws Exception {
-        HttpResponse<String> response = mock(HttpResponse.class);
+        HttpResponse<String> response = mock();
         when(response.statusCode()).thenReturn(status);
         when(response.body()).thenReturn(body);
-        when(http.send(any(), any(HttpResponse.BodyHandler.class))).thenReturn((HttpResponse) response);
+        when(http.send(any(), anyHandler())).thenReturn(response);
     }
 
     @Test
@@ -46,10 +50,10 @@ class VisitorStatsTest {
         assertThat(stats.latest()).hasValueSatisfying(s -> assertThat(s.path("totals").path("users").asInt()).isEqualTo(619));
         now.set(now.get().plus(Duration.ofMinutes(9)));
         stats.latest();
-        verify(http, times(1)).send(any(), any(HttpResponse.BodyHandler.class));
+        verify(http, times(1)).send(any(), anyHandler());
         now.set(now.get().plus(Duration.ofMinutes(2)));
         stats.latest();
-        verify(http, times(2)).send(any(), any(HttpResponse.BodyHandler.class));
+        verify(http, times(2)).send(any(), anyHandler());
     }
 
     @Tag("negative")
@@ -58,7 +62,7 @@ class VisitorStatsTest {
         answer(404, "Not Found");
         assertThat(stats.latest()).isEmpty();
         now.set(now.get().plus(Duration.ofMinutes(11)));
-        when(http.send(any(), any(HttpResponse.BodyHandler.class))).thenThrow(new IOException("connection refused"));
+        when(http.send(any(), anyHandler())).thenThrow(new IOException("connection refused"));
         assertThat(stats.latest()).isEmpty();
     }
 
@@ -84,7 +88,7 @@ class VisitorStatsTest {
     @Tag("negative")
     @Test
     void anInterruptedFetchIsNotAvailableAndKeepsTheInterrupt() throws Exception {
-        when(http.send(any(), any(HttpResponse.BodyHandler.class))).thenThrow(new InterruptedException("shutting down"));
+        when(http.send(any(), anyHandler())).thenThrow(new InterruptedException("shutting down"));
         try {
             assertThat(stats.latest()).isEmpty();
             assertThat(Thread.currentThread().isInterrupted()).isTrue();

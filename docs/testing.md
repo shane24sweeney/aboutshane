@@ -327,8 +327,9 @@ Both are blocked unless `REAL_DEVICE_TESTS=on` is set, so neither can start by a
 **Skipped tests.** Each device project only gets the tests that can run on it (see `regression()`
 in `playwright.config.ts`): the phone-layout checks (`mobile.spec.ts`) only on screens up to 600px,
 the layout-shift checks (`layout-stability.spec.ts`) only in Chromium, and hover tests (tagged
-`@hover`) only where there's a mouse. So a skip in the report means something at run time, such as
-headless Firefox on Linux having no WebGL, where the 3D tests check the "can't draw 3D" fallback instead.
+`@hover`) only where there's a mouse. Firefox runs with a window on a virtual display on the
+Linux runners (`xvfb-run`, `HEADED_FIREFOX=1`), where it has WebGL, so its 3D tests run too. That window has a real pointer, so the page fixture parks it in the corner before each test (hovering pauses a carousel and picks a search result). A browser without WebGL fails them (`support/webgl.ts`)
+rather than skipping. A normal run skips nothing; `NO_WEBGL=1` turns WebGL off to check the fallback.
 
 **Flaky tests.** CI retries a failed end-to-end test twice, and a test that passes on a retry is
 reported as flaky. Two causes were fixed in December 2026:
@@ -338,6 +339,9 @@ reported as flaky. Two causes were fixed in December 2026:
   `tests/unit/usePageContent.race.test.tsx` forces that timing.
 - Playwright's Firefox driver sometimes loses track of a navigation on a busy runner, although the
   page has loaded. `support/fixtures.ts` makes Firefox's `goto` read the page's own `readyState`.
+  Rarely it loses a new page's first navigation altogether; each Firefox test now starts with one
+  small navigation and, if that is lost, moves to a fresh page (noted as a `firefox-lost-navigation`
+  annotation in the report) instead of timing out.
 
 **Polluting tests.** A polluter leaves state behind (a cache, a mock, storage, a Spring bean), so a
 later test, the victim, fails only after it has run. The report names the victim, not the culprit.

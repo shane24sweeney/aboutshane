@@ -31,12 +31,16 @@ class QualityReportTest {
     };
     private final QualityReport report = new QualityReport(URI.create("https://example.test/metrics.json"), http, new ObjectMapper(), clock);
 
-    @SuppressWarnings("unchecked")
+    // Typed matchers, so the mocks need no unchecked casts.
+    private static HttpResponse.BodyHandler<String> anyHandler() {
+        return any();
+    }
+
     private void answer(int status, String body) throws Exception {
-        HttpResponse<String> response = mock(HttpResponse.class);
+        HttpResponse<String> response = mock();
         when(response.statusCode()).thenReturn(status);
         when(response.body()).thenReturn(body);
-        when(http.send(any(), any(HttpResponse.BodyHandler.class))).thenReturn((HttpResponse) response);
+        when(http.send(any(), anyHandler())).thenReturn(response);
     }
 
     @Test
@@ -46,17 +50,17 @@ class QualityReportTest {
         assertThat(report.latest()).hasValueSatisfying(v -> assertThat(v.headline()).isEqualTo("All passed"));
         now.set(now.get().plus(Duration.ofMinutes(9)));
         report.latest();
-        verify(http, times(1)).send(any(), any(HttpResponse.BodyHandler.class));
+        verify(http, times(1)).send(any(), anyHandler());
 
         now.set(now.get().plus(Duration.ofMinutes(2)));
         report.latest();
-        verify(http, times(2)).send(any(), any(HttpResponse.BodyHandler.class));
+        verify(http, times(2)).send(any(), anyHandler());
     }
 
     @Tag("negative")
     @Test
     void leavesTheVerdictOutWhenTheReportIsDown() throws Exception {
-        when(http.send(any(), any(HttpResponse.BodyHandler.class))).thenThrow(new IOException("connection refused"));
+        when(http.send(any(), anyHandler())).thenThrow(new IOException("connection refused"));
         assertThat(report.latest()).isEmpty();
     }
 
@@ -75,7 +79,7 @@ class QualityReportTest {
         answer(200, "{\"status\":\"healthy\",\"development\":{\"ui\":{\"total\":124}}}");
         assertThat(report.metrics()).hasValueSatisfying(m -> assertThat(m.at("/development/ui/total").asInt()).isEqualTo(124));
         assertThat(report.latest()).hasValueSatisfying(v -> assertThat(v.status()).isEqualTo("healthy"));
-        verify(http, times(1)).send(any(), any(HttpResponse.BodyHandler.class));
+        verify(http, times(1)).send(any(), anyHandler());
     }
 
     @Tag("negative")

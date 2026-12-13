@@ -1,6 +1,6 @@
 {
     "editor.foldingHighlight": false,
     "editor.guides.highlightActiveBracketPair": false,
-    "java.compile.nullAnalysis.mode": "automatic",
+    "java.compile.nullAnalysis.mode": "disabled",
     "java.configuration.updateBuildConfiguration": "interactive"
 }

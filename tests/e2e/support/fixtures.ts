@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { type Page, test as base } from '@playwright/test';
+import { type Page, type TestInfo, test as base } from '@playwright/test';
 import { expectedRunningStats } from './running-stats';
 import { PDF_FIXTURE, STATUS_FIXTURE, searchFixture } from './search';
 
@@ -56,7 +56,7 @@ function collectCoverage(page: Page) {
  * the page itself until it says loaded. Tests still get a fully loaded page, as with waitUntil
  * 'load'. Measured on the whole Firefox suite, 4 workers, 3 repeats, no retries: 6 of 504 timed out
  * waiting for 'load'; none did this way. Rarely the driver loses the navigation altogether (even
- * 'commit'); then every later step waits on it too, so only CI's retry helps.
+ * 'commit'); then every later step waits on it too. firefoxPageThatNavigates handles that.
  */
 function waitForLoadByReadyState(page: Page) {
   const original = page.goto.bind(page);
@@ -109,9 +109,36 @@ export async function mockSiteApis(page: Page) {
   });
 }
 
+/**
+ * The navigations Firefox's driver loses (see above) have all been a new page's first one: goto
+ * never even commits, and the page stays stuck on it. So before a Firefox test starts, its page
+ * makes one small navigation (robots.txt). If that one is lost, the page is swapped for a fresh one
+ * and the test runs there, instead of timing out and passing only on CI's retry. Each swap is noted
+ * in the report as a "firefox-lost-navigation" annotation, so how often it happens stays visible.
+ */
+async function firefoxPageThatNavigates(page: Page, baseURL: string, testInfo: TestInfo): Promise<Page> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await page.goto(new URL('/robots.txt', baseURL).href, { waitUntil: 'commit', timeout: 5_000 });
+      return page;
+    } catch (error) {
+      if (attempt === 3) throw error;
+      testInfo.annotations.push({ type: 'firefox-lost-navigation', description: `fresh page, attempt ${attempt + 1}` });
+      const fresh = await page.context().newPage();
+      await page.close().catch(() => {});
+      page = fresh;
+    }
+  }
+}
+
 export const test = base.extend({
-  page: async ({ page, browserName }, use) => {
+  page: async ({ page: first, browserName, baseURL }, use, testInfo) => {
+    const page = browserName === 'firefox' && baseURL ? await firefoxPageThatNavigates(first, baseURL, testInfo) : first;
     if (browserName === 'firefox') waitForLoadByReadyState(page);
+    // Headed Firefox on CI's virtual display (HEADED_FIREFOX, for WebGL) has a real pointer, resting
+    // mid-screen. Whatever renders under it is hovered: a carousel pauses, a search result becomes the
+    // chosen one. Park it in the corner, as a headless browser's pointer is.
+    if (process.env.HEADED_FIREFOX && browserName === 'firefox') await page.mouse.move(0, 0);
     await mockSiteApis(page);
     if (process.env.COVERAGE === '1') collectCoverage(page);
     await use(page);

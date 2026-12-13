@@ -149,7 +149,10 @@ jobs:
           name: frontend-build
           path: frontend/build
       - run: npx playwright install --with-deps chromium webkit firefox chrome msedge
-      - run: npm run test:browsers -- --shard=${{ matrix.shard }}/12
+      # Firefox runs with a (virtual) display: headless Firefox on Linux has no WebGL for the 3D tests.
+      - run: xvfb-run -a npm run test:browsers -- --shard=${{ matrix.shard }}/12
+        env:
+          HEADED_FIREFOX: 1
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
