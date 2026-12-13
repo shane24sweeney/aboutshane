@@ -45,6 +45,7 @@ export const NAV_GROUPS: NavGroup[] = [
     pages: [
       { to: '/metrics', label: 'Quality dashboard' },
       { to: '/how-we-test', label: 'How we test' },
+      { to: '/test-history', label: 'Test history' },
       { to: '/analytics', label: 'Site analytics' },
     ],
   },

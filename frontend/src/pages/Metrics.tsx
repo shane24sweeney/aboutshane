@@ -333,6 +333,9 @@ function Dashboard({ data }: { data: MetricsData }) {
             <span><i className="trend-attention" />Failures</span>
             <span><i className="trend-incomplete" />Incomplete</span>
           </p>
+          <p>
+            <Link to="/test-history">Every day’s results, kept for good →</Link>
+          </p>
         </section>
       </div>
 

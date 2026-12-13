@@ -20,7 +20,7 @@ const build = new URL('frontend/build/', root);
 const SITE = 'https://selenium-automation.com';
 
 /** The routes the app serves; keep in step with App.tsx and the routing rules above. */
-export const PAGES = ['home', 'about', 'contact', 'resume', 'testimonials', 'education', 'charity', 'running', 'metrics', 'how-we-test', 'analytics'];
+export const PAGES = ['home', 'about', 'contact', 'resume', 'testimonials', 'education', 'charity', 'running', 'metrics', 'how-we-test', 'test-history', 'analytics'];
 
 /** Each page's name in the menu, in the app's order. */
 const LABELS = {
@@ -30,6 +30,7 @@ const LABELS = {
   testimonials: 'Testimonials',
   metrics: 'Quality dashboard',
   'how-we-test': 'How we test',
+  'test-history': 'Test history',
   analytics: 'Site analytics',
   about: 'About me',
   running: 'Running',
@@ -107,7 +108,7 @@ const bodies = {
     )}`,
 
   metrics: () =>
-    `<h1>Quality dashboard</h1><p>How this site is built and tested, updated every morning: unit and API tests with code ` +
+    `<h1>Quality dashboard</h1><p>How this site is built and tested, updated every day: unit and API tests with code ` +
     `coverage, end-to-end tests on desktop and phones, the live site, and a load test.</p>` +
     `<p><a href="https://shane24sweeney.github.io/aboutshane/">The daily quality report</a></p>`,
 
@@ -121,6 +122,12 @@ const bodies = {
     `<blockquote><p>Life is like riding a bicycle. To keep your balance, you must keep moving.</p></blockquote>` +
     `<p>Albert Einstein, in a letter to his son Eduard, 1930</p>` +
     `<blockquote><p>Ancora imparo (I am still learning).</p></blockquote><p>Traditionally attributed to Michelangelo</p>`,
+
+  'test-history': () =>
+    `<h1>Test history</h1><p>Every daily test run's results, kept for good, so any figure on this site can be checked ` +
+    `against the run that produced it: each day's result, checks, flaky tests, devices and code coverage, with links to ` +
+    `that day's figures and its GitHub Actions run.</p>` +
+    `<p><a href="https://shane24sweeney.github.io/aboutshane/">The daily quality report</a></p>`,
 
   analytics: () =>
     `<h1>Site analytics</h1><p>Who visits this site, from where (the US or abroad), and how fast it is for them, from ` +

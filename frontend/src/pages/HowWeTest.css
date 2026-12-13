@@ -87,6 +87,14 @@
   object-fit: contain;
 }
 
+/* A past day's results (?date=), from the Test history: says so above everything else. */
+.how-past {
+  margin: 0 0 20px;
+  padding: 10px 14px;
+  border: 1px solid var(--flaky);
+  border-radius: 10px;
+}
+
 /* The two quotes: a featured band under the page intro, meant to stand out. */
 .how-quotes {
   display: grid;

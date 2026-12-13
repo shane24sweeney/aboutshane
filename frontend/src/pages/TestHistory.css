@@ -1,0 +1,60 @@
+/* Test history: checks per day as thin columns in each day's result colour, then every day as a row. */
+
+.history-trend {
+  margin: 0;
+}
+
+.history-trend ol {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 120px;
+  margin: 12px 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.history-trend li {
+  display: flex;
+  flex: 1 1 0;
+  align-items: flex-end;
+  max-width: 24px;
+  height: 100%;
+}
+
+.history-column {
+  width: 100%;
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+}
+
+.history-table th[scope='row'] {
+  white-space: nowrap;
+}
+
+.history-result {
+  color: var(--tone);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.history-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+
+.history-links a {
+  color: var(--site-accent-strong);
+  white-space: nowrap;
+}
+
+.history-table th:last-child {
+  text-align: left;
+}
+
+/* The day a link (#run-2026-12-11) points at. */
+.history-table .history-target {
+  outline: 2px solid var(--site-accent);
+  outline-offset: -2px;
+}

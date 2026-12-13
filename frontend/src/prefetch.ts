@@ -17,6 +17,7 @@ export const pageModules = {
   '/testimonials': () => import('./pages/Testimonials'),
   '/analytics': () => import('./pages/Analytics'),
   '/how-we-test': () => import('./pages/HowWeTest'),
+  '/test-history': () => import('./pages/TestHistory'),
 } as const;
 
 const pageContent: Record<string, ContentPage | undefined> = {

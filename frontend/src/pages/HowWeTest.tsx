@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import einstein from '../assets/einstein-1921.webp';
 import michelangelo from '../assets/michelangelo-1545.webp';
+import { DATE, longDate } from '../api/history';
 import { REPORT_URL, updatedAt, type Metrics } from '../api/metrics';
 import { fetchReels, type Reel } from '../api/showcase';
 import { RecordingStage, RecordingTests } from '../components/Recording';
@@ -17,20 +18,34 @@ import './HowWeTest.css';
 // parts come from the daily report (metrics.json) and the daily recordings (reels.json), both on
 // GitHub Pages, so they cost the site nothing to serve.
 
+/** How the page names the day it shows: today, or a past day from the Test history. */
+interface Day {
+  /** "Today" or "On Fri, Dec 11, 2026", to start a sentence. */
+  On: string;
+  /** "today’s" or "that day’s". */
+  dayS: string;
+  /** "Today’s" or "That day’s". */
+  DayS: string;
+}
+
+function dayFor(date: string | null): Day {
+  return date ? { On: `On ${longDate(date)}`, dayS: 'that day’s', DayS: 'That day’s' } : { On: 'Today', dayS: 'today’s', DayS: 'Today’s' };
+}
+
 const RESULT_TEXT: Record<CellResult, string> = { passed: 'all passed', failed: 'failures', flaky: 'passed on a retry', skipped: 'skipped', none: 'not run here' };
 const RESULT_ICON: Record<CellResult, string> = { passed: '✓', failed: '✕', flaky: '!', skipped: '–', none: '' };
 
-/** Rules × frames, from today's report. */
-function FramesMatrix({ data }: { data: Metrics }) {
+/** Rules × frames, from the day's report. */
+function FramesMatrix({ data, day }: { data: Metrics; day: Day }) {
   const matrix = framesMatrix(data.grid);
   return (
     <>
       <p>
-        Today, <b>{matrix.holding}</b> of {matrix.rows.length} test areas held in every frame they were checked in, across{' '}
-        {matrix.checked} area-and-frame pairs. Each row below is a group of rules; each column is a frame; each cell is today’s
+        {day.On}, <b>{matrix.holding}</b> of {matrix.rows.length} test areas held in every frame they were checked in, across{' '}
+        {matrix.checked} area-and-frame pairs. Each row below is a group of rules; each column is a frame; each cell is {day.dayS}
         result ({updatedAt(data.generatedAt)}).
       </p>
-      <div className="metrics-scroll how-matrix" role="region" aria-label="Rules by frame, today" tabIndex={0}>
+      <div className="metrics-scroll how-matrix" role="region" aria-label={`Rules by frame, ${day.On.toLowerCase()}`} tabIndex={0}>
         <table>
           <thead>
             <tr>
@@ -119,12 +134,12 @@ function Reels({ state }: { state: ReelsState }) {
   );
 }
 
-function Noise({ data }: { data: Metrics }) {
+function Noise({ data, day }: { data: Metrics; day: Day }) {
   const today = flakeToday(data);
   return (
     <>
       <p>
-        Today: <b>{today.flaky}</b> of {today.total.toLocaleString('en-US')} end-to-end tests passed only on a retry, a rate of{' '}
+        {day.On}: <b>{today.flaky}</b> of {today.total.toLocaleString('en-US')} end-to-end tests passed only on a retry, a rate of{' '}
         <b>{percent(today.flaky / Math.max(today.total, 1))}</b>. Allowing for chance, the true rate is most likely between{' '}
         {percent(today.low)} and {percent(today.high)} (a 95% Wilson interval).
         {today.devices.length > 0 && <> Where: {today.devices.map((d) => `${d.device} (${d.flaky})`).join(', ')}.</>}
@@ -134,12 +149,12 @@ function Noise({ data }: { data: Metrics }) {
 }
 
 /** Today's tests as a pyramid: each layer's width is its share of the distinct tests. */
-function Pyramid({ data, recorded }: { data: Metrics; recorded: Set<string> }) {
+function Pyramid({ data, recorded, day }: { data: Metrics; recorded: Set<string>; day: Day }) {
   const { layers, holds } = pyramid(data);
   const widest = Math.max(...layers.map((layer) => layer.tests ?? 0), 1);
   return (
     <>
-      <ol className="how-pyramid" aria-label="Today’s tests, from the top of the pyramid to its base">
+      <ol className="how-pyramid" aria-label={`${day.DayS} tests, from the top of the pyramid to its base`}>
         {layers.map((layer, i) => (
           <li key={layer.name} className={`how-layer how-layer-${i}`}>
             <span className="how-layer-bar" aria-hidden="true" style={{ width: `${Math.max(((layer.tests ?? 0) / widest) * 100, 22)}%` }}>
@@ -176,10 +191,10 @@ function Pyramid({ data, recorded }: { data: Metrics; recorded: Set<string> }) {
       </ol>
       <p>
         {holds === null
-          ? 'Whether today’s counts make a pyramid shows once every layer has reported.'
+          ? `Whether ${day.dayS} counts make a pyramid shows once every layer has reported.`
           : holds
             ? 'Counting each test once, the shape holds: every layer has no more tests than the one beneath it.'
-            : 'Today a layer has more tests than the one beneath it: the shape is top-heavy, worth correcting.'}{' '}
+            : `${day.On} a layer has more tests than the one beneath it: the shape is top-heavy, worth correcting.`}{' '}
         Counted by runs it looks different: every end-to-end test runs on each browser and device, so the top layers run most
         often. That is on purpose: how the site behaves across devices is what it sets out to show.
       </p>
@@ -242,7 +257,12 @@ function Tmmi() {
 }
 
 function HowWeTest() {
-  const state = useMetrics();
+  // ?date=YYYY-MM-DD shows that day's results, from the Test history, instead of today's.
+  const [params] = useSearchParams();
+  const asked = params.get('date');
+  const date = asked && DATE.test(asked) ? asked : null;
+  const day = dayFor(date);
+  const state = useMetrics(date);
   const data = state.status === 'ready' ? state.data : null;
   const reels = useReels();
   const recorded = new Set(reels.status === 'ready' ? reels.reels.map((reel) => reel.slug) : []);
@@ -254,6 +274,13 @@ function HowWeTest() {
         papers. They are analogies, not physics: each stands for testing this site really does, with today’s numbers where
         there are some.
       </p>
+
+      {date && (
+        <p className="how-past" role="status">
+          Showing the results of <b>{longDate(date)}</b>, kept in the <Link to={`/test-history#run-${date}`}>Test history</Link>.
+          The recordings are always the latest. <Link to="/how-we-test">Back to today</Link>
+        </p>
+      )}
 
       <div className="how-quotes" role="group" aria-label="Two quotes">
         <figure className="how-quote">
@@ -316,11 +343,11 @@ function HowWeTest() {
             </ul>
           </div>
         </div>
-        <h3>Today’s grid</h3>
+        <h3>{day.DayS} grid</h3>
         {data ? (
-          <FramesMatrix data={data} />
+          <FramesMatrix data={data} day={day} />
         ) : (
-          <p className="metrics-muted">{state.status === 'loading' ? 'Loading today’s results…' : 'Today’s results could not be loaded.'}</p>
+          <p className="metrics-muted">{state.status === 'loading' ? `Loading ${day.dayS} results…` : `${day.DayS} results could not be loaded.`}</p>
         )}
       </section>
 
@@ -329,9 +356,13 @@ function HowWeTest() {
         <p>
           Many fast, focused tests at the base; fewer, slower tests that see the whole system towards the top. A failure low
           down points straight at its cause; one at the top proves the parts work together. Each layer below counts its tests
-          once, then how many times they ran today.
+          once, then how many times they ran {date ? 'that day' : 'today'}.
         </p>
-        {data ? <Pyramid data={data} recorded={recorded} /> : <p className="metrics-muted">{state.status === 'loading' ? 'Loading today’s numbers…' : 'Today’s numbers could not be loaded.'}</p>}
+        {data ? (
+          <Pyramid data={data} recorded={recorded} day={day} />
+        ) : (
+          <p className="metrics-muted">{state.status === 'loading' ? `Loading ${day.dayS} numbers…` : `${day.DayS} numbers could not be loaded.`}</p>
+        )}
       </section>
 
       <section className="metrics-card" aria-labelledby="how-reels">
@@ -371,7 +402,7 @@ function HowWeTest() {
           causes found this way were fixed in December 2026: pages that could stay on their loading spinner, and Firefox’s
           driver losing a page load.
         </p>
-        {data ? <Noise data={data} /> : null}
+        {data ? <Noise data={data} day={day} /> : null}
       </section>
 
       <section className="metrics-card" aria-labelledby="how-cause">
@@ -395,7 +426,7 @@ function HowWeTest() {
           against the live site. Every failure, flaky retry or polluting test is a lesson that becomes a new test. In the words of the two quotes at the top: keep moving, and keep learning.
         </p>
         <p>
-          <Link to="/metrics">Today’s quality dashboard</Link> ·{' '}
+          <Link to="/metrics">Today’s quality dashboard</Link> · <Link to="/test-history">Every past day’s results</Link> ·{' '}
           <a href={REPORT_URL} target="_blank" rel="noreferrer">
             The full daily report
           </a>{' '}

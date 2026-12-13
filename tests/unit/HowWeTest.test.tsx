@@ -178,6 +178,50 @@ describe('How we test page', () => {
     expect(await screen.findByText('Desktop and 5 phones; mouse, touch and keyboard', { exact: false })).toBeInTheDocument();
   });
 
+  it('shows a past day’s results from the Test history, saying which day', async () => {
+    const fetchMock = vi.fn((url: string) =>
+      Promise.resolve(url.endsWith('runs/2026-12-11.json') ? json(metrics) : url.endsWith('reels.json') ? json(reelsSample) : json({}, 404)),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    render(
+      <MemoryRouter initialEntries={['/how-we-test?date=2026-12-11']}>
+        <HowWeTest />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('status')).toHaveTextContent('Showing the results of Fri, Dec 11, 2026, kept in the Test history.');
+    expect(screen.getByRole('link', { name: 'Test history' })).toHaveAttribute('href', '/test-history#run-2026-12-11');
+    expect(screen.getByRole('link', { name: 'Back to today' })).toHaveAttribute('href', '/how-we-test');
+    expect(screen.getByText('Loading that day’s results…')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 3, name: 'That day’s grid' })).toBeInTheDocument();
+    expect(screen.getByText(/^On Fri, Dec 11, 2026, /)).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'That day’s tests, from the top of the pyramid to its base' })).toBeInTheDocument();
+    expect(screen.getByText(/^On Fri, Dec 11, 2026: /)).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalledWith(expect.stringMatching(/metrics\.json$/), expect.anything());
+  });
+
+  it('says so when that day is not kept', { tags: ['negative'] }, async () => {
+    serve();
+    render(
+      <MemoryRouter initialEntries={['/how-we-test?date=2026-01-01']}>
+        <HowWeTest />
+      </MemoryRouter>,
+    );
+    expect(await screen.findByText('That day’s results could not be loaded.')).toBeInTheDocument();
+    expect(screen.getByText('That day’s numbers could not be loaded.')).toBeInTheDocument();
+  });
+
+  it('shows today’s results when the date is not one', { tags: ['negative', 'security'] }, async () => {
+    const fetchMock = serve();
+    render(
+      <MemoryRouter initialEntries={['/how-we-test?date=../../metrics']}>
+        <HowWeTest />
+      </MemoryRouter>,
+    );
+    expect(await screen.findByRole('heading', { level: 3, name: 'Today’s grid' })).toBeInTheDocument();
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalledWith(expect.stringContaining('/runs/'), expect.anything());
+  });
+
   it('shows the two quotes, attributed honestly', async () => {
     serve();
     render(<HowWeTest />, { wrapper: MemoryRouter });

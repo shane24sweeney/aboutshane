@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "runs": [
+    { "date": "2026-12-13", "status": "healthy", "checks": 5477, "checksPassed": 5477, "failed": 0, "flaky": 0, "skipped": 0, "devices": 23, "coverage": 99.56, "median": 77, "run": "https://github.com/shane24sweeney/aboutshane/actions/runs/49139670245", "detail": true },
+    { "date": "2026-12-12", "status": "healthy", "checks": 5067, "checksPassed": 5067, "failed": 0, "flaky": 2, "skipped": 7, "devices": 23, "coverage": 99.07, "median": 26, "run": "https://github.com/shane24sweeney/aboutshane/actions/runs/49019225985", "detail": true },
+    { "date": "2026-12-11", "status": "attention", "checks": 3218, "checksPassed": 3216, "failed": 2, "flaky": 3, "skipped": 147, "devices": 14, "coverage": 98.8, "median": 54, "run": "https://github.com/shane24sweeney/aboutshane/actions/runs/48712944578", "detail": false },
+    { "date": "2026-12-10", "status": "incomplete", "checks": null, "checksPassed": null, "failed": null, "flaky": null, "skipped": null, "devices": null, "coverage": null, "median": null, "run": null, "detail": false }
+  ]
+}

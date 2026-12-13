@@ -404,6 +404,23 @@ daily "Build report" job runs them after it builds `site/`, adding to the same r
 REPORT_SITE=path/to/site npm run test:showcase:report   # serves the site on port 8765
 ```
 
+**Test history.** Every daily run's results are kept for good, so any figure on the site can be
+checked against the run that produced it
+([selenium-automation.com/test-history](https://selenium-automation.com/test-history)).
+
+- **Kept by:** the "Build report" job's "Keep the day's results" step. It runs
+  `scripts/test-report/archive.mjs`, commits `runs/<date>.json` (that day's `metrics.json`, with test
+  names kept only for failed and flaky tests, about 40 KB) and `runs/index.json` to the
+  `report-history` branch, and publishes `runs/` with the report on GitHub Pages.
+- **Full reports:** each daily run uploads `site/` as the `daily-report` artifact, kept for 90 days, the
+  longest GitHub allows. The Test history links to each day's run.
+- **Costs nothing:** GitHub doesn't charge public repositories for Pages, Actions or artifacts. Nothing
+  is stored in AWS.
+- **On the site:** the Test history tab lists every day. How we test shows any kept day with
+  `?date=YYYY-MM-DD`.
+- **Rebuilding a past day:** `REPORT_NOW=<ISO time> node scripts/test-report/build.mjs <artifacts> <site>`
+  builds a report as of that time. Days from 2026-11-29 were rebuilt this way when the history began.
+
 ## 12. Problems and console errors
 
 **No warnings, anywhere.** CI fails on any ESLint warning (`--max-warnings=0`), any TypeScript

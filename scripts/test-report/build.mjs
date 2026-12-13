@@ -231,7 +231,8 @@ const devicesCovered = new Set(playwrightRuns.flatMap((d) => [...d.devices.keys(
 const failedDevices = [...new Set(playwrightRuns.flatMap((d) => d.failures.map((f) => f.device)))];
 const failedAreas = [...new Set([...devFailures, ...playwrightRuns.flatMap((d) => d.failures)].map((f) => f.area))];
 
-const now = new Date();
+// REPORT_NOW rebuilds a past day's report from that day's artifacts (to fill in the Test history).
+const now = process.env.REPORT_NOW ? new Date(process.env.REPORT_NOW) : new Date();
 const today = now.toISOString().slice(0, 10);
 const day = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/Chicago' });
 const shortDay = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/Chicago' });
