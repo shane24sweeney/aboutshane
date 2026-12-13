@@ -375,3 +375,25 @@ each captioned with its name and then its result.
 ```bash
 npm run build && npm run test:showcase   # writes showcase-output/
 ```
+
+## 12. Problems and console errors
+
+**No warnings, anywhere.** CI fails on any ESLint warning (`--max-warnings=0`), any TypeScript
+error, any Java compiler warning (`-Xlint:all -Werror` in `backend/pom.xml`), and any unused file,
+export or dependency (`npm run unused`, [knip](https://knip.dev), entry points in `knip.json`). So
+what the editor's Problems panel would show can't reach master. Eclipse's null analysis is off in
+`.vscode/settings.json`: it flags calls into libraries without null annotations, which javac never
+reports.
+
+**Weekly automatic fixes.** `.github/workflows/auto-fix.yml` runs each Monday: ESLint's fixes, and
+knip removing unused exports, types and dependencies (never files). If anything changed and lint,
+types, unit tests and the build still pass, it pushes a branch and proposes a pull request; where the
+repository doesn't let Actions open pull requests, it opens an issue with a one-click link instead.
+A person reviews and merges it.
+
+**Browser console errors.** Every page is checked for console errors and uncaught exceptions: on
+the local build in every browser and device (`navigation.spec.ts`), and on the live site each
+morning on desktop, Android and iPhone (`smoke/production-console.spec.ts`). Both use
+`support/console.ts`, which ignores only messages that come from the browser itself. Errors on the
+live site open a GitHub issue labelled `console-errors` (`scripts/console-issue.mjs`), listing each
+page, device and error; it is updated while they persist and closed on the first clean morning.

@@ -107,6 +107,20 @@
             </resource>
         </resources>
         <plugins>
+            <!-- Every compiler warning (unchecked casts, raw types, deprecations, ...) fails the build, so
+                 the editor's Problems panel and CI agree that there are none. -processing is off: it
+                 only reports annotations that no processor claimed. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <showWarnings>true</showWarnings>
+                    <compilerArgs>
+                        <arg>-Xlint:all,-processing</arg>
+                        <arg>-Werror</arg>
+                    </compilerArgs>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>

@@ -1,0 +1,73 @@
+name: Weekly automatic fixes
+
+# Clears what the editor's Problems panel would show, without waiting for someone to notice:
+# ESLint's automatic fixes, and unused exports, types and dependencies removed by knip. Nothing
+# reaches master directly. If anything changed and every check still passes, the changes go on a
+# branch and are proposed as a pull request (or, where Actions may not open pull requests, as an
+# issue with a link to open one); CI runs on that branch as usual, and a person merges it.
+# Unused *files* are reported by CI (npm run unused) but never deleted automatically.
+
+on:
+  schedule:
+    - cron: '23 9 * * 1' # Mondays, 09:23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  actions: write
+
+concurrency:
+  group: weekly-automatic-fixes
+  cancel-in-progress: false
+
+jobs:
+  fix:
+    name: Lint and unused-code fixes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Apply the automatic fixes
+        run: |
+          npx eslint . --fix || true
+          npx knip --no-progress --fix --fix-type exports,types,dependencies --no-exit-code
+          npm install --no-audit --no-fund
+      - name: Anything changed?
+        id: diff
+        run: |
+          if git diff --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; else echo "changed=true" >> "$GITHUB_OUTPUT"; git diff --stat; fi
+      # The fixes must leave the project as healthy as before, or nobody is asked to merge them.
+      - name: Check the fixes
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          npm run lint
+          npm run typecheck
+          npm run unused
+          npm test
+          npm run build
+      - name: Propose them
+        if: steps.diff.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          branch="automatic-fixes/$(date -u +%Y-%m-%d)"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$branch"
+          git commit -qam 'Automatic fixes: ESLint, and unused exports, types and dependencies (knip)'
+          git push -q origin "$branch"
+          # Pushes by this workflow's token start no workflows, so start CI on the branch here.
+          gh workflow run ci.yml --ref "$branch"
+          title="Automatic fixes for $(date -u +%Y-%m-%d)"
+          body="ESLint's automatic fixes, and unused exports, types and dependencies removed by knip. Lint, types, unit tests and the build passed after the changes; CI is running on the branch. Review the diff before merging."
+          if ! gh pr create --base master --head "$branch" --title "$title" --body "$body"; then
+            # The repository does not let Actions open pull requests: leave a one-click link instead.
+            compare="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/compare/master...${branch}?expand=1"
+            gh issue create --title "$title" --body "$body"$'\n\n'"[Open the pull request]($compare)"
+          fi

@@ -13,11 +13,11 @@ public final class SiteContent {
     public record Profile(
             String name,
             String headline,
-            /** The kinds of development work Shane is open to, shown under the headline. */
+            // The kinds of development work Shane is open to, shown under the headline.
             String openTo,
             String meta,
             String summaryTitle,
-            /** Paragraphs; **double asterisks** mark bold phrases. */
+            // Paragraphs; **double asterisks** mark bold phrases.
             List<String> summary,
             String strengthsTitle,
             List<String> strengths,

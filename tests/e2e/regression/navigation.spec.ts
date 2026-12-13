@@ -1,3 +1,4 @@
+import { recordConsoleErrors } from '../support/console';
 import { expect, test } from '../support/fixtures';
 import { groupHome, groupLink, openFromNav, subTab } from '../support/navigate';
 import { groups, pages } from '../support/pages';
@@ -89,11 +90,10 @@ test.describe('navigation', () => {
   }
 
   test('pages load without console errors', async ({ page, baseURL }) => {
-    const errors: string[] = [];
+    let errors: () => string[] = () => [];
 
     await given('console errors and page errors are being recorded', () => {
-      page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
-      page.on('pageerror', (error) => errors.push(error.message));
+      errors = recordConsoleErrors(page, new URL(baseURL!).host);
     });
     await when('the visitor opens every page', async () => {
       for (const { path } of pages) {
@@ -101,17 +101,6 @@ test.describe('navigation', () => {
         await page.waitForLoadState('networkidle');
       }
     });
-    await then('no errors were logged', () => {
-      // Opening the next page cancels any prefetch still in flight, and WebKit logs each cancelled
-      // fetch as "Fetch API cannot load <url> due to access control checks." (Playwright may hand
-      // over only the part after "http:/"). A request to this site's own origin can't really fail
-      // access control, so that is a cancellation, not an error; one to another host still fails.
-      const host = new URL(baseURL!).host;
-      const cancelledFetch = (text: string) => text.endsWith(' due to access control checks.') && text.includes(`/${host}/`);
-      // WebKit's own video controls (the Metrics page's recording) log their missing built-in icons
-      // in Playwright's WebKit build; that comes from the browser, not the site.
-      const webkitMediaControls = (text: string) => /^Button failed to load, iconName = [a-z-]+-placard\b/.test(text);
-      expect(errors.filter((text) => !cancelledFetch(text) && !webkitMediaControls(text))).toEqual([]);
-    });
+    await then('no errors were logged', () => expect(errors()).toEqual([]));
   });
 });
