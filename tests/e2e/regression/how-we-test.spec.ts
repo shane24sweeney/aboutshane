@@ -57,6 +57,17 @@ test('draws today’s test pyramid and the TMMi self-assessment', async ({ page 
     await expect(table.locator('tbody tr')).toHaveCount(16);
     await expect(page.getByRole('region', { name: /TMMi self-assessment/ }).first()).toContainText('self-assessment');
   });
+  await and('on every screen the table fits, and each area name is wide enough to read', async () => {
+    // On phones the four columns once squeezed the area names to one letter wide.
+    const region = page.getByRole('region', { name: 'TMMi self-assessment', exact: true });
+    await region.scrollIntoViewIfNeeded();
+    const fit = await region.evaluate((el) => ({
+      overflow: el.scrollWidth - el.clientWidth,
+      narrowest: Math.min(...Array.from(el.querySelectorAll('th[scope="row"]'), (th) => th.getBoundingClientRect().width)),
+    }));
+    expect(fit.overflow).toBeLessThanOrEqual(1);
+    expect(fit.narrowest).toBeGreaterThan(100);
+  });
 });
 
   test('shows every recording as a poster, and downloads a video only when played', async ({ page }) => {

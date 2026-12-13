@@ -302,3 +302,48 @@
 .how-tmmi td.how-rating {
   white-space: nowrap;
 }
+
+/* Phones and tablets: four columns don't fit, and the area names were squeezed to one letter wide.
+   Each row becomes a card instead: the level as a heading, then the area and its rating, then the evidence. */
+@media (max-width: 900px) {
+  .how-tmmi table,
+  .how-tmmi tbody {
+    display: block;
+  }
+
+  /* Hidden from view, still read by screen readers. */
+  .how-tmmi thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .how-tmmi tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--site-border);
+  }
+
+  .how-tmmi th,
+  .how-tmmi td {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+
+  .how-tmmi th[scope='rowgroup'] {
+    grid-column: 1 / -1;
+    margin: 8px 0 6px;
+    font-size: 1rem;
+  }
+
+  .how-tmmi td:last-child {
+    grid-column: 1 / -1;
+    min-width: 0;
+    margin-top: 4px;
+  }
+}

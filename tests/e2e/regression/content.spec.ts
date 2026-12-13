@@ -1,4 +1,5 @@
 import type { APIResponse } from '@playwright/test';
+import resume from '../../../content/resume.json' with { type: 'json' };
 import { expect, test } from '../support/fixtures';
 import { and, given, then, when } from '../support/steps';
 
@@ -74,7 +75,7 @@ test.describe('resume page', () => {
       await expect(fifthThird).toContainText('2026');
       await expect(fifthThird).not.toContainText('Present');
       await expect(ameritas).toContainText('2022 – 2025');
-      await expect(highlights).toHaveCount(12);
+      await expect(highlights).toHaveCount(resume[0]!.highlights.length);
       await expect(highlights.first()).toContainText('selenium-automation.com');
       await expect(highlights.first()).toContainText('React 18 + TypeScript');
     });

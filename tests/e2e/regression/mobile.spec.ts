@@ -113,6 +113,28 @@ test.describe('phone layout', () => {
         }));
         expect(scrollWidth).toBeLessThanOrEqual(innerWidth);
       });
+      await and('no table squeezes its words to break letter by letter', async () => {
+        // A table can scroll inside its own box, so the page check above misses a column
+        // squeezed narrower than its words (How we test's TMMi table once showed its area names
+        // one letter per line). A cell with more lines than words has broken a word apart.
+        const squeezed = await page.evaluate(() =>
+          Array.from(document.querySelectorAll('table th, table td'))
+            // Skip what is hidden on purpose, such as a header row kept only for screen readers.
+            .filter((cell) => cell.closest('thead, tr, table')!.getBoundingClientRect().width > 1)
+            // Cells that never wrap (such as the dashboard's sideways column names) can't break a word.
+            .filter((cell) => getComputedStyle(cell).whiteSpace !== 'nowrap')
+            .map((cell) => {
+              const words = (cell.textContent ?? '').trim().split(/\s+/).filter(Boolean).length;
+              const lineHeight = parseFloat(getComputedStyle(cell).lineHeight) || 20;
+              const range = document.createRange();
+              range.selectNodeContents(cell);
+              const lines = Math.round(range.getBoundingClientRect().height / lineHeight);
+              return { text: (cell.textContent ?? '').trim().slice(0, 40), words, lines };
+            })
+            .filter(({ words, lines }) => words > 0 && lines > words + 1),
+        );
+        expect(squeezed).toEqual([]);
+      });
     });
   }
 
