@@ -356,7 +356,7 @@ function Metrics() {
     <section id="metrics" className="metrics-page">
       <h1>Quality dashboard</h1>
       <p className="metrics-lede">
-        How this site is built and tested, updated every morning: unit and API tests with code coverage, end-to-end tests on
+        How this site is built and tested, updated every day: unit and API tests with code coverage, end-to-end tests on
         desktop and phones, the live site, and a load test. <Link to="/how-we-test">Why these tests? See how we test →</Link>
       </p>
       {state.status === 'loading' && <PageLoading />}

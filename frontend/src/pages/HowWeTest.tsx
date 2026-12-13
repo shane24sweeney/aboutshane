@@ -5,7 +5,7 @@ import michelangelo from '../assets/michelangelo-1545.webp';
 import { REPORT_URL, updatedAt, type Metrics } from '../api/metrics';
 import { fetchReels, type Reel } from '../api/showcase';
 import { RecordingStage, RecordingTests } from '../components/Recording';
-import { FRAMES, INVARIANTS, SOURCE, TIME_TESTS, TMMI, flakeToday, framesMatrix, percent, pyramid, type CellResult, type Rating } from '../content/qaStrategy';
+import { FRAMES, INVARIANTS, SOURCE, TIME_TESTS, TMMI, flakeToday, framesMatrix, percent, pyramid, screensTested, type CellResult, type Rating } from '../content/qaStrategy';
 import { useMetrics } from '../hooks/useMetrics';
 import '../components/TestVideo.css';
 import './Metrics.css';
@@ -295,7 +295,7 @@ function HowWeTest() {
             <ul className="how-list">
               {FRAMES.map((frame) => (
                 <li key={frame.name}>
-                  <b>{frame.name}.</b> {frame.examples}
+                  <b>{frame.name}.</b> {frame.counted && data ? screensTested(data.devices) : frame.examples}
                   {/* Only once its recording is there to jump to. */}
                   {frame.reel && recorded.has(frame.reel) && (
                     <>
@@ -337,7 +337,7 @@ function HowWeTest() {
       <section className="metrics-card" aria-labelledby="how-reels">
         <h2 id="how-reels">3. Watch it run</h2>
         <p className="metrics-muted">
-          Short recordings made every morning by the daily test run, one for each kind of testing, slowed down so you can follow
+          Short recordings made every day by the daily test run, one for each kind of testing, slowed down so you can follow
           along. Each check is captioned with its name and then its result; a failure would show as a failure. Nothing downloads
           until you press play.
         </p>
@@ -391,8 +391,8 @@ function HowWeTest() {
       <section className="metrics-card" aria-labelledby="how-moving">
         <h2 id="how-moving">8. Keep moving, keep learning</h2>
         <p>
-          None of this is done once. The whole suite runs every morning against the live site, and every failure, flaky retry
-          or polluting test is a lesson that becomes a new test. In the words of the two quotes at the top: keep moving, and keep learning.
+          None of this is done once. Every day the whole suite runs against a fresh build of the site, and the smoke tests
+          against the live site. Every failure, flaky retry or polluting test is a lesson that becomes a new test. In the words of the two quotes at the top: keep moving, and keep learning.
         </p>
         <p>
           <Link to="/metrics">Today’s quality dashboard</Link> ·{' '}

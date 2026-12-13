@@ -7,14 +7,41 @@ export const SOURCE = 'https://github.com/shane24sweeney/aboutshane/blob/master/
 
 // ---- Relativity: the same rules in every frame -----------------------------------------------
 
+/** The screens frame in words, for before today's report has loaded (or if it lists no devices). */
+const SCREENS = 'Desktops, tablets and phones; mouse, touch and keyboard';
+
 /** The kinds of "frame" the site is tested in, and what changes from one to the next. */
-export const FRAMES: { name: string; examples: string; reel?: string }[] = [
+export const FRAMES: { name: string; examples: string; reel?: string; counted?: true }[] = [
   { name: 'Browser engine', examples: 'Chrome and Edge (Chromium), Safari (WebKit), Firefox (Gecko)', reel: 'firefox' },
-  { name: 'Screen and input', examples: 'Desktop, 4 tablets and 14 phones; mouse, touch and keyboard', reel: 'iphone' },
+  // `counted`: the page puts today's numbers of tablets and phones in, from the daily report.
+  { name: 'Screen and input', examples: SCREENS, reel: 'iphone', counted: true },
   { name: 'Time', examples: 'A CPU four times slower, a time zone ten hours behind UTC, frozen and fast-forwarded clocks', reel: 'time' },
   { name: 'Network and state', examples: 'The API down or slow, a visitor saving data, the live site rather than a local build' },
   { name: 'The person', examples: 'Keyboard only, reduced motion, screen readers (checked with axe)', reel: 'accessibility' },
 ];
+
+/** What kind of screen a device in the daily report is, from the names scripts/test-report/build.mjs gives them. */
+export function screenKind(device: string): 'desktop' | 'tablet' | 'phone' {
+  if (/iPad|tablet/i.test(device)) return 'tablet';
+  if (/^Desktop\b|^Google Chrome$|^Microsoft Edge$|^Firefox$|^Safari \(macOS\)$/.test(device)) return 'desktop';
+  return 'phone';
+}
+
+/** The "Screen and input" frame, counted from the devices the daily run tested, so it always matches the grid. */
+export function screensTested(devices: Metrics['devices']): string {
+  const count = { desktop: 0, tablet: 0, phone: 0 };
+  for (const { device } of devices) count[screenKind(device)] += 1;
+  const many = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
+  const kinds = [
+    count.desktop > 0 && 'Desktop',
+    count.tablet > 0 && many(count.tablet, 'tablet'),
+    count.phone > 0 && many(count.phone, 'phone'),
+  ].filter((kind): kind is string => Boolean(kind));
+  const last = kinds.pop();
+  if (!last) return SCREENS;
+  const list = kinds.length > 0 ? `${kinds.join(', ')} and ${last}` : last;
+  return `${list}; mouse, touch and keyboard`;
+}
 
 /** The rules that must hold in every frame. */
 export const INVARIANTS = [
@@ -154,7 +181,7 @@ export function pyramid(metrics: Metrics): { layers: PyramidLayer[]; holds: bool
     },
     {
       name: 'Live site',
-      what: 'Read-only checks against the real site and API after every deploy and each morning',
+      what: 'Read-only checks against the real site and API after every deploy and every day',
       tests: smoke?.distinct ?? null,
       runs: smoke?.total ?? null,
       devices: smoke?.devices,
