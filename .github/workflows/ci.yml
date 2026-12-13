@@ -127,12 +127,14 @@ jobs:
       - name: Every shard passed
         run: test "${{ needs.e2e-shard.result }}" = success
 
-  # Not a required check: it runs on every push and PR so a browser-specific break is visible,
-  # but a flaky third-party browser download can't block a merge. Split 12 ways: it runs the suite
-  # in 4 desktop browsers and on 13 phones and tablets.
+  # Not a required check, and not run on pull requests: it is the slowest part of a run (about 11
+  # minutes against 6 for the required checks) and 13 of its jobs. It runs on every merge to master
+  # and by hand, and the daily run tests every browser too, so a browser-specific break still shows
+  # within the day. Split 12 ways: it runs the suite in 4 desktop browsers and on 13 phones and tablets.
   cross-browser-shard:
     name: Cross-browser shard ${{ matrix.shard }}/12
     needs: frontend
+    if: ${{ github.event_name != 'pull_request' }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -165,13 +167,12 @@ jobs:
             test-results
           retention-days: 14
 
-  # Keeps the original job name (branch protection and the report look for it). Runs even when a
-  # shard fails, merges the shards' reports into one, then passes only if every shard passed: a
-  # skipped job would count as passing, so it must never be skipped.
+  # Keeps the original job name (the report looks for it). Where the shards run, it runs even when
+  # one fails, merges the shards' reports into one, then passes only if every shard passed.
   cross-browser:
     name: Cross-browser (Chrome, Edge, Firefox, Safari, tablets, newer phones)
     needs: cross-browser-shard
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && github.event_name != 'pull_request' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

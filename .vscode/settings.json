@@ -2,5 +2,14 @@
     "editor.foldingHighlight": false,
     "editor.guides.highlightActiveBracketPair": false,
     "java.compile.nullAnalysis.mode": "disabled",
-    "java.configuration.updateBuildConfiguration": "interactive"
+    "java.configuration.updateBuildConfiguration": "interactive",
+    // The defaults, plus SAM's build output: its unpacked copy of the backend made the Java
+    // extension invent a second project at the repo root ("missing required source folder").
+    "java.import.exclusions": [
+        "**/node_modules/**",
+        "**/.metadata/**",
+        "**/archetype-resources/**",
+        "**/META-INF/maven/**",
+        "**/.aws-sam/**"
+    ]
 }

@@ -241,7 +241,7 @@ npm run debug:ci                       # download the latest failed run's report
 ```
 
 In CI the required end-to-end job runs `npm run test:regression`, a separate non-required Cross-browser job runs
-`npm run test:browsers`, the daily regression job runs `npm run test:regression:all` and the smoke job runs `npm run test:smoke`,
+`npm run test:browsers` (on merges to master, not on pull requests), the daily regression job runs `npm run test:regression:all` and the smoke job runs `npm run test:smoke`,
 the same commands as above, with `CI=1` (2 retries, 2 workers). To reproduce a CI run locally,
 prefix the command with `CI=1`.
 
