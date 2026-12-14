@@ -8,6 +8,10 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -19,14 +23,19 @@ import org.springframework.stereotype.Component;
 
 /**
  * The latest daily quality report, read from its metrics.json on GitHub Pages: its verdict for the
- * status endpoint, and its numbers for the résumé. Kept for ten minutes so both answer quickly; a
- * slow or failed read just leaves it out.
+ * status endpoint, and its numbers for the résumé. Kept for ten minutes so both answer quickly.
+ * A read never holds a request up for long: it waits at most {@link #WAIT} for GitHub Pages, then
+ * answers with what it has (the last report read, or nothing) while the read finishes in the
+ * background. The site's content requests give up after 2.5 s, and a read that once took longer
+ * (a fresh server, a slow GitHub Pages) left the résumé showing its written numbers (2026-12-14).
+ * A failed read keeps the last good report.
  */
 @Component
 public class QualityReport {
     private static final Logger log = LoggerFactory.getLogger(QualityReport.class);
     static final Duration KEEP = Duration.ofMinutes(10);
     static final Duration TIMEOUT = Duration.ofSeconds(2);
+    static final Duration WAIT = Duration.ofMillis(700);
 
     /** The parts of the report the status endpoint shares. */
     public record Verdict(String status, String statusText, String headline, String day, String reportUrl) {}
@@ -37,6 +46,7 @@ public class QualityReport {
     private final Clock clock;
     private Optional<JsonNode> cached = Optional.empty();
     private Instant fetchedAt = Instant.MIN;
+    private CompletableFuture<Void> reading;
 
     @Autowired
     public QualityReport(@Value("${quality.report-url:https://shane24sweeney.github.io/aboutshane/metrics.json}") String source,
@@ -64,21 +74,54 @@ public class QualityReport {
     }
 
     /** The whole metrics.json of the latest daily run, or nothing if it can't be read. */
-    public synchronized Optional<JsonNode> metrics() {
-        Instant now = clock.instant();
-        if (Duration.between(fetchedAt, now).compareTo(KEEP) < 0) return cached;
-        fetchedAt = now;
-        try {
-            HttpResponse<String> response = http.send(
-                    HttpRequest.newBuilder(source).timeout(TIMEOUT).header("Accept", "application/json").GET().build(),
-                    HttpResponse.BodyHandlers.ofString());
-            if (response.statusCode() != 200) throw new IllegalStateException("HTTP " + response.statusCode());
-            cached = Optional.of(json.readTree(response.body())).filter(JsonNode::isObject);
-        } catch (Exception failure) {
-            if (failure instanceof InterruptedException) Thread.currentThread().interrupt();
-            log.warn("Quality report unavailable: {}", failure.toString());
-            cached = Optional.empty();
+    public Optional<JsonNode> metrics() {
+        CompletableFuture<Void> pending;
+        synchronized (this) {
+            Instant now = clock.instant();
+            boolean busy = reading != null && !reading.isDone();
+            if (!busy && Duration.between(fetchedAt, now).compareTo(KEEP) < 0) return cached;
+            if (!busy) {
+                fetchedAt = now;
+                reading = read();
+            }
+            pending = reading;
         }
-        return cached;
+        try {
+            pending.get(WAIT.toMillis(), TimeUnit.MILLISECONDS);
+        } catch (TimeoutException slow) {
+            log.info("Quality report still loading after {} ms; answering with the last one", WAIT.toMillis());
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+        } catch (ExecutionException unexpected) {
+            log.warn("Quality report read failed: {}", unexpected.getCause().toString());
+        }
+        synchronized (this) {
+            return cached;
+        }
+    }
+
+    /** Reads metrics.json without blocking; keeps it if it is a report, keeps the last one if not. */
+    private CompletableFuture<Void> read() {
+        HttpRequest request = HttpRequest.newBuilder(source).timeout(TIMEOUT).header("Accept", "application/json").GET().build();
+        CompletableFuture<HttpResponse<String>> response;
+        try {
+            response = http.sendAsync(request, HttpResponse.BodyHandlers.ofString());
+        } catch (RuntimeException failure) {
+            response = CompletableFuture.failedFuture(failure);
+        }
+        return response.handle((answer, failure) -> {
+            try {
+                if (failure != null) throw failure;
+                if (answer.statusCode() != 200) throw new IllegalStateException("HTTP " + answer.statusCode());
+                JsonNode report = json.readTree(answer.body());
+                if (!report.isObject()) throw new IllegalStateException("not a report");
+                synchronized (this) {
+                    cached = Optional.of(report);
+                }
+            } catch (Throwable problem) {
+                log.warn("Quality report unavailable: {}", problem.toString());
+            }
+            return null;
+        });
     }
 }
