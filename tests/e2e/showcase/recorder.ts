@@ -122,6 +122,12 @@ export function recordReel(options: ReelOptions) {
 
   test.afterAll(async () => {
     mkdirSync(OUT, { recursive: true });
+    // A reel whose first test failed before its poster() call still lists a poster, and the How we
+    // test page loads it: a missing one was a 404 on the live site (2026-12-14). Take it from
+    // where the recording ended, failure and all.
+    if (!existsSync(`${OUT}/${slug}.jpg`)) {
+      await page.screenshot({ path: `${OUT}/${slug}.jpg`, type: 'jpeg', quality: 70, scale: 'css' }).catch(() => {});
+    }
     const video = page.video();
     await context.close();
     await video?.saveAs(`${OUT}/${slug}.webm`);
@@ -131,7 +137,8 @@ export function recordReel(options: ReelOptions) {
       about: options.about,
       recordedAt: new Date().toISOString(),
       video: `${slug}.webm`,
-      poster: `${slug}.jpg`,
+      // Listed only if it exists: without one the page leaves the reel out rather than load a 404.
+      ...(existsSync(`${OUT}/${slug}.jpg`) ? { poster: `${slug}.jpg` } : {}),
       tests: results,
     };
     // The desktop reel is also the Metrics page's "Watch the tests run" (showcase.json).

@@ -339,9 +339,10 @@ reported as flaky. Two causes were fixed in December 2026:
   `tests/unit/usePageContent.race.test.tsx` forces that timing.
 - Playwright's Firefox driver sometimes loses track of a navigation on a busy runner, although the
   page has loaded. `support/fixtures.ts` makes Firefox's `goto` read the page's own `readyState`.
-  Rarely it loses a new page's first navigation altogether; each Firefox test now starts with one
-  small navigation and, if that is lost, moves to a fresh page (noted as a `firefox-lost-navigation`
-  annotation in the report) instead of timing out. The same missed events stalled
+  On CI it often loses a new page's first navigation altogether (a third to a half of pages); each
+  Firefox test now starts with one small navigation and, if that is lost, moves to a fresh page
+  (noted as a `firefox-lost-navigation` annotation in the report, up to five tries) instead of
+  timing out. The same missed events stalled
   `waitForLoadState('networkidle')`, which comes only after `load` (a 30 s timeout on 2026-12-13); in
   Firefox it now reads `readyState` too, then waits until no request has been in flight for 500 ms.
 

@@ -164,14 +164,18 @@ export async function mockSiteApis(page: Page) {
  * makes one small navigation (robots.txt). If that one is lost, the page is swapped for a fresh one
  * and the test runs there, instead of timing out and passing only on CI's retry. Each swap is noted
  * in the report as a "firefox-lost-navigation" annotation, so how often it happens stays visible.
+ * On CI it is common: a third to a half of new pages lose that first navigation (68, 100 and 94 of
+ * 189 Firefox tests in the runs of 2026-12-13 and 14), a fresh page about 1 in 20. Three tries ran
+ * out about once a run, so there are five.
  */
+const FIREFOX_NAVIGATION_TRIES = 5;
 async function firefoxPageThatNavigates(page: Page, baseURL: string, testInfo: TestInfo): Promise<Page> {
   for (let attempt = 1; ; attempt++) {
     try {
       await page.goto(new URL('/robots.txt', baseURL).href, { waitUntil: 'commit', timeout: 5_000 });
       return page;
     } catch (error) {
-      if (attempt === 3) throw error;
+      if (attempt === FIREFOX_NAVIGATION_TRIES) throw error;
       testInfo.annotations.push({ type: 'firefox-lost-navigation', description: `fresh page, attempt ${attempt + 1}` });
       const fresh = await page.context().newPage();
       await page.close().catch(() => {});
