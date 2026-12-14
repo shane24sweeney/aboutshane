@@ -74,8 +74,16 @@ describe('usePageContent', () => {
       render(<Probe />);
       expect(screen.getByText('loading')).toBeInTheDocument();
 
+      // It waits the whole time, long enough for a fresh Lambda (3.9 s seen after a deploy)...
       await act(async () => {
-        await vi.advanceTimersByTimeAsync(CONTENT_TIMEOUT_MS);
+        await vi.advanceTimersByTimeAsync(CONTENT_TIMEOUT_MS - 1);
+      });
+      expect(CONTENT_TIMEOUT_MS).toBeGreaterThanOrEqual(5000);
+      expect(signal?.aborted).toBe(false);
+      expect(screen.getByText('loading')).toBeInTheDocument();
+      // ...and then gives up and shows the bundled copy.
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1);
       });
       expect(signal?.aborted).toBe(true);
       expect(screen.getByText(`fallback: ${fallbackContent.education[0]?.degree}`)).toBeInTheDocument();

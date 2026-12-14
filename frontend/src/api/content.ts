@@ -1,7 +1,11 @@
 import type { ContentByPage, ContentPage, RunningStats } from '../content/types';
 
-/** Give up on the API after this long and show the bundled copy instead (e.g. during a Lambda cold start). */
-export const CONTENT_TIMEOUT_MS = 2500;
+/**
+ * Give up on the API after this long and show the bundled copy instead. A fresh Lambda (the first
+ * request after a deploy took 3.9 s on 2026-12-14) is worth waiting for: the API has the live
+ * figures, the bundled copy only the written ones.
+ */
+export const CONTENT_TIMEOUT_MS = 5000;
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
