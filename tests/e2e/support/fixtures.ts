@@ -82,19 +82,41 @@ function waitForLoadByReadyState(page: Page) {
  */
 const NETWORK_IDLE_MS = 500;
 
-function waitForLoadStateByReadyState(page: Page) {
-  const inFlight = new Set<Request>();
+/**
+ * A request the driver never reports as finished would hold 'networkidle' up until the test times
+ * out (twice in the daily run of 2026-12-14, Csp and Responsiveness on Firefox; not reproduced
+ * locally in 252 runs). After this long it no longer counts as in flight, and the report notes it
+ * as a "firefox-stalled-request" annotation, so whether this happens, and to what, stays visible.
+ */
+const STALLED_REQUEST_MS = 5_000;
+
+function waitForLoadStateByReadyState(page: Page, testInfo: TestInfo) {
+  const inFlight = new Map<Request, number>();
+  const noted = new Set<Request>();
   let lastChange = Date.now();
   const settle = (request: Request) => {
     inFlight.delete(request);
     lastChange = Date.now();
   };
   page.on('request', (request) => {
-    inFlight.add(request);
+    inFlight.set(request, Date.now());
     lastChange = Date.now();
   });
   page.on('requestfinished', settle);
   page.on('requestfailed', settle);
+
+  /** Requests still in flight, leaving out (and noting) any that have stalled. */
+  const pending = () => {
+    let count = 0;
+    for (const [request, since] of inFlight) {
+      if (Date.now() - since < STALLED_REQUEST_MS) count++;
+      else if (!noted.has(request)) {
+        noted.add(request);
+        testInfo.annotations.push({ type: 'firefox-stalled-request', description: `${request.method()} ${request.url()}` });
+      }
+    }
+    return count;
+  };
 
   const original = page.waitForLoadState.bind(page);
   page.waitForLoadState = async (state = 'load', options) => {
@@ -102,9 +124,9 @@ function waitForLoadStateByReadyState(page: Page) {
     const started = Date.now();
     await page.waitForFunction(() => document.readyState === 'complete', undefined, { timeout: options?.timeout });
     if (state !== 'networkidle') return;
-    while (inFlight.size > 0 || Date.now() - lastChange < NETWORK_IDLE_MS) {
+    while (pending() > 0 || Date.now() - lastChange < NETWORK_IDLE_MS) {
       if (options?.timeout && Date.now() - started > options.timeout) {
-        throw new Error(`waitForLoadState('networkidle'): ${inFlight.size} requests still in flight after ${options.timeout} ms`);
+        throw new Error(`waitForLoadState('networkidle'): ${pending()} requests still in flight after ${options.timeout} ms`);
       }
       await new Promise((resolve) => setTimeout(resolve, 100));
     }
@@ -189,7 +211,7 @@ export const test = base.extend({
     const page = browserName === 'firefox' && baseURL ? await firefoxPageThatNavigates(first, baseURL, testInfo) : first;
     if (browserName === 'firefox') {
       waitForLoadByReadyState(page);
-      waitForLoadStateByReadyState(page);
+      waitForLoadStateByReadyState(page, testInfo);
     }
     // Headed Firefox on CI's virtual display (HEADED_FIREFOX, for WebGL) has a real pointer, resting
     // mid-screen. Whatever renders under it is hovered: a carousel pauses, a search result becomes the
