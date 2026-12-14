@@ -2,6 +2,7 @@ import { expect, test } from '../support/fixtures';
 import sample from '../support/visitors.sample.json' with { type: 'json' };
 import { hoverABar } from '../support/canvas';
 import { and, given, then, when } from '../support/steps';
+import { changedShare } from '../support/pixels';
 import { expect3D } from '../support/webgl';
 
 /** The globe's bar colours: the US, and abroad. */
@@ -130,21 +131,24 @@ test.describe('analytics page', () => {
     await then('the molecule stays where it is', async () => {
       await molecule.scrollIntoViewIfNeeded();
       const canvas = molecule.locator('canvas');
-      // First let its first drawing finish: with CI's software WebGL on a tablet it can still be
-      // drawing after a fixed 600 ms (flaky on the iPad mini, 2026-12-14). A molecule that moves
-      // never settles, so this still fails for real motion.
+      // Turning changes 10 to 17% of the pixels between screenshots; a still molecule, none. Two
+      // screenshots of a still WebGL canvas aren't always identical bytes with CI's software
+      // rendering (flaky on the iPad mini, 2026-12-14), so compare how much changed, not the bytes.
+      const stillness = 0.01;
+      // First let its first drawing finish. A molecule that moves never settles, so this still
+      // fails for real motion.
       let settled = await canvas.screenshot();
       await expect
         .poll(async () => {
           const next = await canvas.screenshot();
-          const same = next.equals(settled);
+          const changed = await changedShare(page, settled, next);
           settled = next;
-          return same;
+          return changed;
         }, { timeout: 60_000, intervals: [600] })
-        .toBe(true);
-      // Then, settled, it stays exactly where it is.
+        .toBeLessThan(stillness);
+      // Then, settled, it stays where it is.
       await page.waitForTimeout(1200);
-      expect((await canvas.screenshot()).equals(settled)).toBe(true);
+      expect(await changedShare(page, settled, await canvas.screenshot())).toBeLessThan(stillness);
     });
   });
 
