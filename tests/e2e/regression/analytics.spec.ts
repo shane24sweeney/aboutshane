@@ -129,10 +129,22 @@ test.describe('analytics page', () => {
     test.skip(!(await expect3D(page, molecule)), 'no WebGL in this browser');
     await then('the molecule stays where it is', async () => {
       await molecule.scrollIntoViewIfNeeded();
-      await page.waitForTimeout(600);
-      const before = await molecule.locator('canvas').screenshot();
+      const canvas = molecule.locator('canvas');
+      // First let its first drawing finish: with CI's software WebGL on a tablet it can still be
+      // drawing after a fixed 600 ms (flaky on the iPad mini, 2026-12-14). A molecule that moves
+      // never settles, so this still fails for real motion.
+      let settled = await canvas.screenshot();
+      await expect
+        .poll(async () => {
+          const next = await canvas.screenshot();
+          const same = next.equals(settled);
+          settled = next;
+          return same;
+        }, { timeout: 60_000, intervals: [600] })
+        .toBe(true);
+      // Then, settled, it stays exactly where it is.
       await page.waitForTimeout(1200);
-      expect((await molecule.locator('canvas').screenshot()).equals(before)).toBe(true);
+      expect((await canvas.screenshot()).equals(settled)).toBe(true);
     });
   });
 
