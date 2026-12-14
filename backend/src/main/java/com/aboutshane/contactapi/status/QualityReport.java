@@ -26,8 +26,9 @@ import org.springframework.stereotype.Component;
  * status endpoint, and its numbers for the résumé. Kept for ten minutes so both answer quickly.
  * A read never holds a request up for long: it waits at most {@link #WAIT} for GitHub Pages, then
  * answers with what it has (the last report read, or nothing) while the read finishes in the
- * background. The site's content requests give up after 2.5 s, and a read that once took longer
- * (a fresh server, a slow GitHub Pages) left the résumé showing its written numbers (2026-12-14).
+ * background. The site's content requests then gave up after 2.5 s (now 5 s), and a read that once
+ * took longer (a fresh server, a slow GitHub Pages) left the résumé showing its written numbers
+ * (2026-12-14).
  * A failed read keeps the last good report.
  */
 @Component
