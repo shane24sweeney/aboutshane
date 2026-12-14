@@ -7,12 +7,12 @@
    "checks": 5671,
    "checksPassed": 5671,
    "failed": 0,
-   "flaky": 3,
+   "flaky": 1,
    "skipped": 0,
    "devices": 23,
-   "coverage": 99.5766698024459,
-   "median": 28,
-   "run": "https://github.com/shane24sweeney/aboutshane/actions/runs/49196419571",
+   "coverage": 99.29444967074318,
+   "median": 19,
+   "run": "https://github.com/shane24sweeney/aboutshane/actions/runs/49198647956",
    "detail": true
   },
   {
