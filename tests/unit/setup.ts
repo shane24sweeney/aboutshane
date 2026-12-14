@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { createElement } from 'react';
 import { afterEach, beforeEach, vi } from 'vitest';
 import { clearContentCache } from '../../frontend/src/content/cache';
@@ -27,6 +27,11 @@ vi.mock('../../frontend/src/components/VisitorMolecule3D', () => ({
 vi.mock('../../frontend/src/components/VisitorGlobe3D', () => ({
   default: ({ countries }: { countries: unknown[] }) => createElement('div', { 'data-testid': 'visitor-globe' }, `${countries.length} countries on the globe`),
 }));
+
+// Pages and 3D parts load on their own (lazy), and the findBy queries wait for them. The library's
+// default of 1 s is tight on a busy machine: the daily run's recording job runs this suite beside a
+// browser recording video. 5 s still fails fast if something never appears.
+configure({ asyncUtilTimeout: 5_000 });
 
 beforeEach(() => {
   // No network in unit tests: the content API is "down" unless a test stubs fetch itself,
