@@ -37,6 +37,13 @@ public class QualityReport {
     static final Duration KEEP = Duration.ofMinutes(10);
     static final Duration TIMEOUT = Duration.ofSeconds(2);
     static final Duration WAIT = Duration.ofMillis(700);
+    /**
+     * The status badge isn't waited on (it loads after the page), and it shows the daily result
+     * only if it has one: waiting 700 ms there left it without it on a fresh server (the live-site
+     * recording, 2026-12-14). So the verdict waits for the read itself, which gives up within
+     * 2 s to connect and 2 s to answer.
+     */
+    static final Duration VERDICT_WAIT = Duration.ofSeconds(5);
 
     /** The parts of the report the status endpoint shares. */
     public record Verdict(String status, String statusText, String headline, String day, String reportUrl) {}
@@ -64,7 +71,7 @@ public class QualityReport {
 
     /** The verdict of the latest daily run, or nothing if the report can't be read. */
     public Optional<Verdict> latest() {
-        return metrics()
+        return metrics(VERDICT_WAIT)
                 .map(report -> new Verdict(
                         report.path("status").asText(null),
                         report.path("statusText").asText(null),
@@ -74,8 +81,12 @@ public class QualityReport {
                 .filter(v -> v.status() != null);
     }
 
-    /** The whole metrics.json of the latest daily run, or nothing if it can't be read. */
+    /** The whole metrics.json of the latest daily run, or nothing if it can't be read in {@link #WAIT}. */
     public Optional<JsonNode> metrics() {
+        return metrics(WAIT);
+    }
+
+    private Optional<JsonNode> metrics(Duration wait) {
         CompletableFuture<Void> pending;
         synchronized (this) {
             Instant now = clock.instant();
@@ -88,9 +99,9 @@ public class QualityReport {
             pending = reading;
         }
         try {
-            pending.get(WAIT.toMillis(), TimeUnit.MILLISECONDS);
+            pending.get(wait.toMillis(), TimeUnit.MILLISECONDS);
         } catch (TimeoutException slow) {
-            log.info("Quality report still loading after {} ms; answering with the last one", WAIT.toMillis());
+            log.info("Quality report still loading after {} ms; answering with the last one", wait.toMillis());
         } catch (InterruptedException interrupted) {
             Thread.currentThread().interrupt();
         } catch (ExecutionException unexpected) {

@@ -130,4 +130,17 @@ class QualityReportTest {
         when(http.sendAsync(any(), anyHandler())).thenThrow(new IllegalArgumentException("bad request"));
         assertThat(report.metrics()).isEmpty();
     }
+
+    @Test
+    void theVerdictWaitsForASlowReadThatTheResumeDoesNot() {
+        // given GitHub Pages that answers after 1.5 s, slower than the résumé's wait
+        CompletableFuture<HttpResponse<String>> slow = new CompletableFuture<>();
+        when(http.sendAsync(any(), anyHandler())).thenReturn(slow);
+        HttpResponse<String> arrived = response(200, "{\"status\":\"healthy\"}");
+        CompletableFuture.delayedExecutor(1500, java.util.concurrent.TimeUnit.MILLISECONDS).execute(() -> slow.complete(arrived));
+        // then the résumé's read answers without it, and the status badge's verdict waits for it
+        assertThat(report.metrics()).isEmpty();
+        assertThat(report.latest()).hasValueSatisfying(v -> assertThat(v.status()).isEqualTo("healthy"));
+        verify(http, times(1)).sendAsync(any(), anyHandler());
+    }
 }
