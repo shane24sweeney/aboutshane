@@ -10,9 +10,9 @@
    "flaky": 1,
    "skipped": 0,
    "devices": 23,
-   "coverage": 99.39506747324337,
-   "median": 38,
-   "run": "https://github.com/shane24sweeney/aboutshane/actions/runs/49206670585",
+   "coverage": 99.11586784550954,
+   "median": 49,
+   "run": "https://github.com/shane24sweeney/aboutshane/actions/runs/49214735848",
    "detail": true
   },
   {
