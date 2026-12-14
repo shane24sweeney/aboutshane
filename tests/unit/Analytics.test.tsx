@@ -96,7 +96,8 @@ describe('Visitors page', () => {
     expect(within(numbers).getByText(sample.totals.users.toLocaleString('en-US'))).toBeInTheDocument();
     expect(within(numbers).getByText('67%')).toBeInTheDocument();
     expect(within(numbers).getByText('33%')).toBeInTheDocument();
-    expect(screen.getByTestId('visitor-globe')).toHaveTextContent(`${sample.countries.length} countries on the globe`);
+    // The globe is loaded on its own (lazy), so it can arrive after the numbers: wait for it.
+    expect(await screen.findByTestId('visitor-globe')).toHaveTextContent(`${sample.countries.length} countries on the globe`);
     expect(screen.getByRole('heading', { name: 'How fast it is' })).toBeInTheDocument();
     expect(screen.getByText('1,840 ms')).toBeInTheDocument();
     expect(screen.getAllByText('Good').length).toBeGreaterThan(0);

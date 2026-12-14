@@ -28,8 +28,16 @@ test.describe('production buttons', () => {
     test(`opening ${label} loads /api/content/${contentApi[path]}`, async ({ page }) => {
       let content: Response | null = null;
 
-      // Start on Contact, which loads no content, so the click triggers a fresh request.
-      await given('the visitor is on the contact page, which loads no content', () => page.goto('/contact'));
+      // Start on Contact, which loads no content, so the click triggers a fresh request. The site
+      // prefetches every page's content once the first page is up; that could fetch this one before
+      // the test listens, and the click is then served from cache (seen on 2026-12-13). A visitor
+      // saving data gets no prefetch, so the click is the only thing that can ask for it.
+      await given('the visitor, saving data, is on the contact page, which loads no content', async () => {
+        await page.addInitScript(() =>
+          Object.defineProperty(navigator, 'connection', { configurable: true, value: { saveData: true, effectiveType: '4g' } }),
+        );
+        await page.goto('/contact');
+      });
       await when(`they open ${label} from the navigation`, async () => {
         const response = page.waitForResponse(`**/api/content/${contentApi[path]}`, { timeout: 10_000 }).catch(() => null);
         await openFromNav(page, target);
